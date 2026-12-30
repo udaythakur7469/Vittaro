@@ -139,7 +139,12 @@ function txnsView(){const list=filteredTxns();let h=hdrT('Activity',`${list.leng
   return h+`<div id="txlist">${txnListHtml(list)}</div>`}
 
 /* ============ ADD ============ */
-function evalExpr(e){if(!e)return 0;let x=e.replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'-');x=x.replace(/[+\-*/.]+$/,'');if(!/^[0-9+\-*/.]+$/.test(x)||!x)return 0;try{const v=Function('"use strict";return ('+x+')')();return isFinite(v)?Math.max(0,v):0}catch(_){return 0}}
+/* No eval or Function here: the app's security policy blocks both. × and ÷ bind tighter than + and −. */
+function evalExpr(e){if(!e)return 0;const x=e.replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'-').replace(/[+\-*/.]+$/,'');
+  if(!/^(\d+\.?\d*|\.\d+)([+\-*/](\d+\.?\d*|\.\d+))*$/.test(x))return 0;
+  const t=x.split(/([+\-*/])/);let total=0,term=+t[0],sign=1;
+  for(let i=1;i<t.length;i+=2){const op=t[i],n=+t[i+1];if(op==='*')term*=n;else if(op==='/')term/=n;else{total+=sign*term;sign=op==='+'?1:-1;term=n}}
+  total+=sign*term;return isFinite(total)?Math.max(0,total):0}
 function addView(){if(!IS_DEMO&&!ACCTS.length)return hdr('Add entry','Where did the money go?','')+zeroCard('bank','Add an account first','Every entry belongs to an account, such as a bank account, a card or cash. It takes a few seconds.','Add an account','data-a="sheet" data-s="addAcct"');const a=S.add,val=evalExpr(a.expr),cur=CUR[a.cur],base=Math.round(val*100*(a.cur==='INR'?1:cur.r)),isTr=a.kind==='transfer',isU=['lend','borrow','receive','repay'].includes(a.kind),needCat=['expense','income','refund'].includes(a.kind);
   const kinds=['expense','income','refund','transfer','lend','borrow','receive','repay'];
   let h=hdr('Add entry',a.kind==='expense'?'Where did the money go?':a.kind==='income'?'Money coming in':KINDS[a.kind].p,`<button class="ib" data-a="sheet" data-s="addmore" aria-label="More options">${ic('sliders')}</button>`);

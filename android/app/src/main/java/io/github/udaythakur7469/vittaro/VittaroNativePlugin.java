@@ -477,6 +477,23 @@ public class VittaroNativePlugin extends Plugin {
         finishEnable(call);
     }
 
+    /* Reminders need this on Android 13 and newer, whether or not bank messages are on. */
+    @PluginMethod
+    public void requestNotifications(PluginCall call) {
+        if (Build.VERSION.SDK_INT >= 33 && getPermissionState("notifications") != PermissionState.GRANTED) {
+            requestPermissionForAlias("notifications", call, "notifOnlyResult");
+            return;
+        }
+        notifOnlyResult(call);
+    }
+
+    @PermissionCallback
+    private void notifOnlyResult(PluginCall call) {
+        JSObject o = new JSObject();
+        o.put("granted", Build.VERSION.SDK_INT < 33 || getPermissionState("notifications") == PermissionState.GRANTED);
+        call.resolve(o);
+    }
+
     private void finishEnable(PluginCall call) {
         prefs().edit().putBoolean(SmsReceiver.KEY_SMS_ON, true).apply();
         JSObject o = new JSObject();

@@ -2,6 +2,9 @@
 
 Vittaro has not had a public release yet. These are the build sittings so far; the first public release will be 1.0.0, after real-phone testing.
 
+## 0.8.3
+- Fixed: no amount could be saved in the Android app; the category could not be chosen on the Add screen.
+- Android now asks for notification permission for reminders.
 ## 0.8.0 (fixes before phone testing)
 - Bills, card payments and settlements use your own accounts; recurring entries are added when due.
 - Edit and delete for entries, accounts, goals, bills and people; change PIN; receipt photos; rules import and export.

@@ -40,3 +40,9 @@ test('security page, lock change, ask-again prompt, honest text, receipts persis
   p.ev("goMore('widget')");assert.ok(!p.$('#view').textContent.includes('19 Dec')||p.ev("TODAY.endsWith('12-19')"));
   assert.deepEqual(p.errors,[]);
 });
+test('keypad maths works without eval, and the Add screen category picker sets the category',async()=>{
+  const {p}=await ready();
+  assert.equal(p.ev("evalExpr('100+50×2')"),200);assert.equal(p.ev("evalExpr('10−20')"),0);assert.equal(p.ev("evalExpr('12.5×2+')"),25);
+  assert.ok(!/Function\(|\beval\(/.test(p.ev('evalExpr.toString()')));
+  p.ev("A.sheet({s:'catpick'});A.catOpen({c:'food'})");p.$('[data-a=setCat]').click();assert.equal(p.ev('S.add.cat'),'food');
+});

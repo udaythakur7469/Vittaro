@@ -1,6 +1,6 @@
 {
   "name": "vittaro",
-  "version": "0.8.2",
+  "version": "0.8.3",
   "description": "Vittaro: an offline personal spending ledger for Android",
   "main": "index.js",
   "scripts": {
@@ -8,7 +8,7 @@
     "test": "node scripts/build.mjs && node --test --test-timeout=60000 tests/*.test.mjs",
     "serve": "node scripts/build.mjs && node scripts/serve.mjs",
     "sync": "node scripts/build.mjs && npx cap sync android",
-    "test:browser": "node scripts/build.mjs && node tests/browser/smoke.mjs"
+    "test:browser": "node scripts/build.mjs && node tests/browser/smoke.mjs && node tests/browser/flows.mjs"
   },
   "keywords": [],
   "author": "",

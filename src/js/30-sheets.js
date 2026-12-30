@@ -43,7 +43,7 @@ SH.txn=p=>{const t=S.txns.find(x=>x.id===p.id);if(!t)return{title:'Entry',body:'
   return{title:'Entry',label:'Entry details',body:b,foot:`<div class="btns"><button class="btn dng" data-a="delTxn" data-id="${t.id}">${ic('trash')}Delete</button><button class="btn" data-a="dupTxn" data-id="${t.id}">${ic('copy')}Duplicate</button></div>`}};
 
 /* pickers */
-SH.catpick=p=>{const inc=p.from==='add'?S.add.kind==='income':p.from==='review'?(S.review&&S.review.kind==='income'):(()=>{const t=S.txns.find(x=>x.id===p.id);return t&&t.kind==='income'})();
+SH.catpick=p=>{p.from=p.from||'add';const inc=p.from==='add'?S.add.kind==='income':p.from==='review'?(S.review&&S.review.kind==='income'):(()=>{const t=S.txns.find(x=>x.id===p.id);return t&&t.kind==='income'})();
   const list=(inc?INCATS:CATS).filter(c=>!S.hidCats[c.id]);const open=p.open?catOf(p.open):null;
   let b=`<div class="grid4">${list.map(c=>`<button class="gc ${p.open===c.id?'on':''}" data-a="catOpen" data-c="${c.id}"><span class="ci" style="--c:${COLORS[c.c]}">${ic(c.ic)}</span>${c.name}</button>`).join('')}</div>`;
   if(open){b+=`<span class="flab">${esc(open.name)}: pick a sub-category</span><div class="chips" style="flex-wrap:wrap;margin:0;overflow:visible">${open.subs.filter(s=>!S.hidCats[open.id+'/'+s]).map(s=>`<button class="chip" data-a="setCat" data-from="${p.from}" data-id="${p.id||''}" data-c="${open.id}" data-sub="${esc(s)}">${esc(s)}</button>`).join('')}<button class="chip on" data-a="setCat" data-from="${p.from}" data-id="${p.id||''}" data-c="${open.id}" data-sub="">Just ${esc(open.name)}</button></div>`}

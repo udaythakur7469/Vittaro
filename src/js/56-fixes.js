@@ -31,6 +31,7 @@ function postRecurring(){
     made.forEach(checkAlerts)}
   return made.length}
 
+const askNotify=async()=>!Native.p||!Native.p.requestNotifications?true:(await Native.p.requestNotifications()).granted;
 function installFixes(){
 /* ---------- bills ---------- */
 const billBody=b=>fld('edit','bn','Name, for example Water bill',b.name,'maxlength="28"')+fld('rupee','ba','Amount',b.amt?b.amt/100:'','inputmode="decimal"')+lab('Day of month (1 to 28)',fld('cal','bd','Day',b.day||10,'inputmode="numeric"'))+lab('Pays from',acctPick('bc',payId(b.acct)))+lab('Category',pick('bk',b.cat||'bills',CATS.map(c=>[c.id,c.name])));
@@ -183,10 +184,14 @@ A.rulesLoad=async()=>{const f=$('#rif').files[0];if(!f){toast('Choose a file','a
 
 /* ---------- test notification ---------- */
 A.testNotif=()=>{const t='Test notification',b='Notifications from Vittaro are working.';notify({k:'test',ic:'bell',c:'var(--acc)',t,b});
-  if(Native.p&&Native.p.notifyNow)Native.p.notifyNow({id:remHash('test'+Date.now()),title:t,body:b}).catch(()=>toast('Allow notifications for Vittaro in Android settings','alert'))};
+  if(!Native.p||!Native.p.notifyNow)return;
+  const blocked=()=>toast('Allow notifications for Vittaro in Android settings','alert');
+  askNotify().then(ok=>ok?Native.p.notifyNow({id:remHash('test'+Date.now()),title:t,body:b}):blocked()).catch(blocked)};
 
+let asked=false;
 const ub=unlock;unlock=function(){ub();setTimeout(postRecurring,600)};
-let seen='';setInterval(()=>{if(!S.locked&&!S.setup&&seen!==TODAY){seen=TODAY;postRecurring()}},15000);
+let seen='';setInterval(()=>{if(!S.locked&&!S.setup&&!asked){asked=true;askNotify().catch(()=>{})}
+  if(!S.locked&&!S.setup&&seen!==TODAY){seen=TODAY;postRecurring()}},15000);
 }
 function confirmDo(title,text,fn){A.confirmYes=()=>{closeSheet();fn();
   S.sheets=S.sheets.filter(x=>!['txn','txnEdit','billEdit','goalEdit','acctEdit','person'].includes(x.n));renderSheets();render();toast('Deleted','trash')};openSheet('confirm',{title,text})}
