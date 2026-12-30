@@ -7,8 +7,8 @@ android {
         applicationId "io.github.udaythakur7469.vittaro"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode (System.getenv("VITTARO_VERSION_CODE") ?: "1").toInteger()
-        versionName (System.getenv("VITTARO_VERSION_NAME") ?: "0.8.0")
+        versionCode = Integer.parseInt(System.getenv("VITTARO_VERSION_CODE") ?: "1")
+        versionName = System.getenv("VITTARO_VERSION_NAME") ?: "0.8.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
