@@ -46,7 +46,7 @@ input,select,textarea{font:inherit;color:inherit}
 .sbar .i{width:15px;height:15px}
 .lock-on .sbar{color:#fff}
 @media (max-width:900px){.panel{display:none}.stage{padding:0}}
-@media (max-width:520px){.phone{width:100%;height:100%;border-radius:0;box-shadow:none}.sbar{display:none}.view{top:env(safe-area-inset-top);padding-top:16px!important}.tabbar{bottom:calc(10px + env(safe-area-inset-bottom))!important}}
+@media (max-width:520px){.phone{width:100%;height:100%;border-radius:0;box-shadow:none}.sbar{display:none}.view{padding-top:calc(16px + env(safe-area-inset-top))!important}.tabbar{bottom:calc(10px + env(safe-area-inset-bottom))!important}}
 .i{width:20px;height:20px;flex:none}
 .view{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;padding:56px 18px 128px;scrollbar-width:none;animation:rise .5s cubic-bezier(.2,.7,.2,1) both}
 .view::-webkit-scrollbar{display:none}
@@ -361,3 +361,4 @@ button.row:active{background:var(--card2)}
 .zero b{font-family:var(--display);font-size:19px;letter-spacing:-.02em;font-weight:800}
 .zero p{color:var(--tx2);font-size:14px;line-height:1.45;margin:6px 0 16px;max-width:290px}
 .zero .btn{width:auto;padding:12px 22px}
+@media (max-width:520px){.view{top:env(safe-area-inset-top);padding-top:16px!important}}
