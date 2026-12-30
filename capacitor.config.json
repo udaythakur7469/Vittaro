@@ -1,0 +1,7 @@
+{
+  "appId": "io.github.udaythakur7469.vittaro",
+  "appName": "Vittaro",
+  "webDir": "www",
+  "android": { "allowMixedContent": false },
+  "server": { "androidScheme": "https" }
+}

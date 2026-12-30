@@ -1,0 +1,26 @@
+# Changelog
+
+Vittaro has not had a public release yet. These are the build sittings so far; the first public release will be 1.0.0, after real-phone testing.
+
+## 0.8.0 (Sitting 8)
+- Release preparation: LICENSE, README, SPEC (rewritten for the real build), PRIVACY, NOTICE, CHANGELOG.
+- A Content-Security-Policy that allows only the app's own files and the three web addresses it uses.
+- Signing key made with OpenSSL (`vittaro.p12`); Java is no longer needed on your computer.
+- A real-Chrome smoke test (`npm run test:browser`), also run by GitHub. Measured: Argon2id unlock about 0.5 s in desktop Chrome.
+## 0.7.0 (Sitting 7)
+- Widget buttons "+ Expense" and "+ Income" open the app (after unlock) on the Add screen.
+## 0.6.0 (Sitting 6)
+- Budget (overall and per category) and unusual-spending alerts while the app is closed, using a small Keystore-protected alert sheet. Off switch in Notifications.
+- Java copy of the bank-message reader, checked against the JavaScript one.
+## 0.5.0 (Sitting 5)
+- Argon2id replaces PBKDF2 (old vaults upgrade when the PIN is typed).
+- Teach Vittaro a bank format from one message, including banks it did not know.
+- Bank messages waiting for review survive a restart.
+## 0.4.0 (Sitting 4)
+- Reminders for lent and borrowed money, goal dates and budget pace; in-app alerts also shown as phone notifications when the app is in the background.
+## 0.3.0 (Sitting 3)
+- Switch Strong and Easy protection, exchange rates and update check, PDF summaries, reminders, home-screen widget, automatic backup to a folder.
+## 0.2.0 (Sitting 2)
+- Bank message reader and review flow, encrypted backup and restore, CSV export, fingerprint unlock, screenshot block.
+## 0.1.0 (Sitting 1)
+- The approved demo's interface in an Android shell, real encrypted lock and setup, empty states, signed APK build on GitHub.
