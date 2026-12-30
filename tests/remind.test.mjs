@@ -41,7 +41,7 @@ test('automatic backup: needs a folder, runs when due, keeps seven, and says so 
 });
 test('a backup is made before the first run of a new version',async()=>{
   const {st,p}=await ready();p.ev("S.abFolder=true;S.autoBackup='weekly';S.lastVer='0.2.0';S.backups.unshift({id:'z',d:TODAY,t:'01:00',size:'1 KB',kind:'Auto, weekly'})");await p.ev('autoBackupCheck()');
-  assert.equal(st.files.length,1);assert.match(st.files[0].name,/^Vittaro-before-update-0\.8\.0-/);assert.equal(p.ev('S.lastVer'),'0.8.0');
+  assert.equal(st.files.length,1);assert.match(st.files[0].name,/^Vittaro-before-update-0\.8\.2-/);assert.equal(p.ev('S.lastVer'),'0.8.2');
 });
 test('sitting 4: lent reminders, goal dates and budget pace are scheduled, generic by default, and respect their switches',async()=>{
   const {p}=await ready();const now=p.ev("new Date(TODAY+'T08:00:00').getTime()");
