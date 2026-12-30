@@ -25,6 +25,6 @@ export async function runSetup(p,{type='pin4',secret='1234',mode='strong',bpw='b
   await until(()=>p.ev('S.setup.step')===5);
   const rk=p.ev('S._rk');
   if(mode==='strong')p.ev('A.suAck()');else p.ev(`IN.suBp('${bpw}')`);
-  p.ev('A.suNext({})');await until(()=>p.ev('S.setup.step')===6);p.ev('A.suNext({})');
-  await until(()=>p.ev('!S.setup'));return rk;
+  p.ev('A.suNext({})');await until(()=>p.ev('S.setup.step')===6);p.ev("A.suNext({skip:'1'})");
+  await until(()=>p.ev('!S.setup'));p.ev('S.security.reask=false');return rk;
 }

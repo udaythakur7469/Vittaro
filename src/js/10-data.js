@@ -264,6 +264,6 @@ const S={
   notifSet:{sms:1,bill:1,recur:1,budget:1,nudge:1,summary:1,udhar:1,goal:1,unusual:1,update:1,backup:0,lockAmt:0,quiet:1,qs:'22:00',qe:'07:00',lead:2},
   backups:[{id:'bk1',d:'2026-12-19',t:'03:00',size:'412 KB',kind:'Auto, daily'},{id:'bk2',d:'2026-12-18',t:'03:00',size:'409 KB',kind:'Auto, daily'},{id:'bk3',d:'2026-12-10',t:'21:34',size:'388 KB',kind:'Manual'},{id:'bk4',d:'2026-12-01',t:'03:00',size:'371 KB',kind:'Before update 0.9.8'}],
   autoBackup:'daily',widgetAmt:false,
-  paid:{},add:null,review:null,teach:null,setup:null,notifLog:[]
+  paid:{},receipts:{},add:null,review:null,teach:null,setup:null,notifLog:[]
 };
 function resetAdd(kind){S.add={kind:kind||'expense',expr:'',cur:'INR',cat:null,sub:null,acct:IS_DEMO?'hdfc':((ACCTS[0]||{}).id||''),to:IS_DEMO?'sbi':((ACCTS[1]||ACCTS[0]||{}).id||''),person:IS_DEMO?'Rohan':'',date:TODAY,time:NOWTIME,note:'',tags:[],nw:null,recur:false,more:false,attach:false}}

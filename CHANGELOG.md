@@ -2,6 +2,10 @@
 
 Vittaro has not had a public release yet. These are the build sittings so far; the first public release will be 1.0.0, after real-phone testing.
 
+## 0.8.0 (fixes before phone testing)
+- Bills, card payments and settlements use your own accounts; recurring entries are added when due.
+- Edit and delete for entries, accounts, goals, bills and people; change PIN; receipt photos; rules import and export.
+- Demo-only text and controls replaced.
 ## 0.8.0 (Sitting 8)
 - Release preparation: LICENSE, README, SPEC (rewritten for the real build), PRIVACY, NOTICE, CHANGELOG.
 - A Content-Security-Policy that allows only the app's own files and the three web addresses it uses.

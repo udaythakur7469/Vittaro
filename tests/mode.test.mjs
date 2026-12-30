@@ -9,7 +9,7 @@ test('Strong to Easy: safety backup, same data, PIN still works, recovery key no
   const {st,p,rk}=await ready();fill(p,'1234','long backup pw');p.ev('A.modeGo()');await until(()=>p.ev("S.security.mode")==='easy');await sleep(600);
   assert.equal(p.ev('SAVED.length'),1);assert.match(p.ev('SAVED[0].n'),/before-switch/);assert.equal(st._m.get('meta').mode,'easy');assert.equal(p.ev('S.bpw'),'long backup pw');
   const b=boot({storage:st});await until(()=>!!b.$('#lock'));assert.ok(!b.$('[data-a=forgot]'));key(b,'0000');await sleep(300);assert.equal(b.ev('S.locked'),true);key(b,'1234');await until(()=>b.ev('S.locked')===false);assert.equal(b.ev('ACCTS[0].name'),'Keep This');
-  const bk=await (async()=>{b.ev('window.SAVED=[];FileIO.save=async(n,t)=>{SAVED.push({n,t});return true}');b.ev('A.backupNow()');await until(()=>b.ev('SAVED.length')>0);return JSON.parse(b.ev('SAVED[0].t'))})();assert.equal(bk.mode,'easy');
+  const bk=await (async()=>{b.ev('S.security.reask=false;window.SAVED=[];FileIO.save=async(n,t)=>{SAVED.push({n,t});return true}');b.ev('A.backupNow()');await until(()=>b.ev('SAVED.length')>0);return JSON.parse(b.ev('SAVED[0].t'))})();assert.equal(bk.mode,'easy');
 });
 test('Easy to Strong: new recovery key is shown and works; PIN works',async()=>{
   const {st,p}=await ready({type:'pin4',secret:'1234',mode:'easy',bpw:'my backup pw'});fill(p,'1234');p.ev('A.modeGo()');await until(()=>p.ev("S.security.mode")==='strong');await sleep(600);

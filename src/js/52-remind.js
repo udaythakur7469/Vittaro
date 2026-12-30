@@ -11,6 +11,7 @@ function buildReminders(nowMs,days){
   nowMs=nowMs||Date.now();days=days||14;const n=S.notifSet,P=S.pref,out=[],today=TODAY,add=(key,at,title,body)=>{at=remQuiet(at);if(at>nowMs+30000)out.push({id:remHash(key),at,title,body})};
   if(n.nudge){const hasToday=S.txns.some(t=>t.date===today);for(let i=0;i<days;i++){const ds=addDays(today,i);if(i===0&&hasToday)continue;add('nudge'+ds,remAt(ds,P.nudge),'Anything to add from today?','Takes ten seconds. Cash spends are easy to forget.')}}
   if(n.bill){upcoming(days+(n.lead||2)).forEach(u=>{const at=remAt(addDays(u.date,-(n.lead||2)),'09:00');add('bill'+u.key,at,u.card?'A card bill is due soon':'A bill is due soon',n.lockAmt?(u.name+' is due on '+fdate(u.date)+'.'):'Open Vittaro to see which one.')})}
+  if(n.recur)upcoming(days).forEach(u=>{if(u.auto&&!u.card&&u.date>today)add('rc'+u.key,remAt(u.date,'09:00'),'A recurring entry is due','Open Vittaro to add it to your ledger.')});
   if(n.summary){
     if(P.reportW)for(let i=0;i<days;i++){const ds=addDays(today,i);if(D(ds).getDay()===0)add('wk'+ds,remAt(ds,'18:00'),'Your weekly summary is ready','Open Vittaro to see how the week went.')}
     if(P.reportM)for(let i=0;i<days;i++){const ds=addDays(today,i);if(D(ds).getDate()===(P.startDay||1))add('mo'+ds,remAt(ds,'09:00'),'Your monthly summary is ready','Open Vittaro to see how the month went.')}}

@@ -10,7 +10,7 @@ function typeFromLabel(l){return /Password/.test(l)?'pw':/6/.test(l)?'pin6':'pin
 function zeroCard(icn,title,text,btn,attrs){return `<div class="zero"><span class="ci lg" style="--c:var(--acc)">${ic(icn)}</span><b>${title}</b><p>${text}</p>${btn?`<button class="btn pri" ${attrs}>${btn}</button>`:''}</div>`}
 function emptyMock(){
   ACCTS.length=0;BILLS.length=0;for(const k of Object.keys(PEOPLE))delete PEOPLE[k];
-  Object.assign(S,{fmtRules:[],bankInfo:{},txns:[],staged:[],goals:[],rules:[],customBanks:[],backups:[],notifLog:[],paid:{},hidCats:{},needOver:{},pin:'',theme:'system',hide:false,autoBackup:'off',widgetAmt:false,bpw:''});
+  Object.assign(S,{receipts:{},fmtRules:[],bankInfo:{},txns:[],staged:[],goals:[],rules:[],customBanks:[],backups:[],notifLog:[],paid:{},hidCats:{},needOver:{},pin:'',theme:'system',hide:false,autoBackup:'off',widgetAmt:false,bpw:''});
   S.budgets={total:0,cats:{},alert80:true,alert100:true};
   S.pref={startDay:1,lakh:true,week:'Mon',nudge:'21:00',reportW:true,reportM:true};
   S.security={mode:'strong',autoLock:'30 sec',erase:false,eraseN:10,shot:true,reask:true,finger:false,face:false,lockType:'PIN (4 digits)'};
@@ -18,7 +18,7 @@ function emptyMock(){
 }
 
 /* ---------- saving and loading ---------- */
-const PERSIST_S=['txns','staged','budgets','goals','hidCats','needOver','rules','customBanks','notifSet','backups','autoBackup','widgetAmt','paid','pref','security','theme','hide','notifLog','bpw','fmtRules','bankInfo','smsOn','fx','upd','abFolder','lastVer','_tid'];
+const PERSIST_S=['txns','staged','budgets','goals','hidCats','needOver','rules','customBanks','notifSet','backups','autoBackup','widgetAmt','paid','pref','security','theme','hide','notifLog','bpw','receipts','fmtRules','bankInfo','smsOn','fx','upd','abFolder','lastVer','_tid'];
 function dataSnapshot(){const s={};PERSIST_S.forEach(k=>{s[k]=S[k]});s.notifLog=(S.notifLog||[]).slice(0,100);return{v:1,accts:ACCTS,people:PEOPLE,bills:BILLS,cats:CATS,incats:INCATS,s}}
 function dataRestore(o){
   if(!o||o.v!==1)throw new Error('Unknown data format');
@@ -183,17 +183,20 @@ unlock=function(){_unlockBase();if(APP.session&&APP.meta&&APP.meta.mode)persistS
 const _pinvSheet=SH.pinv;SH.pinv=p=>(!IS_DEMO&&LOCK.type==='pw')?pwVerifySheet(p):_pinvSheet(p);
 A.pinv=d=>{const t=topSheet();t.p.buf=t.p.buf||'';const L=pinLen();if(d.k==='⌫')t.p.buf=t.p.buf.slice(0,-1);else if(t.p.buf.length<L)t.p.buf+=d.k;renderSheets();
   if(t.p.buf.length===L){const b=t.p.buf;verifySecret(b).then(ok=>{if(ok)afterVerified();else{t.p.buf='';renderSheets();toast('Wrong PIN','alert')}})}};
-A.suNext=async()=>{
+A.suNext=async d=>{
   const u=S.setup;if(!u||u._busy)return;
+  if(u.step===5&&u.mode==='easy'&&u.made&&u.bpw&&u.bpw.length<8&&!window.VITTARO_ITER){toast('Use 8 or more characters','alert');return}
   if(u.step<6){
     let to=u.step+1;if(to===3&&!Native.biometric)to=4;
     if(to===5){u._busy=true;try{await makeVault(u)}catch(e){u._busy=false;toast('Could not set up encryption','alert');return}u._busy=false}
     u.step=to;if(to===2&&u.type!=='pw'){u.pin='';u.conf='';u.phase='enter'}renderSetup();return;
   }
+  const wantSms=!!Native.p&&!(d&&d.skip);
   await finishSetup();
+  if(wantSms)await setSmsOn(true);
 };
 A.lockNow=()=>{if(IS_DEMO){lockApp();return}persistNow().then(lockApp)};
-installBackup();installMode();installNet();installRemind();installAutoBackup();installTeach();installAlertSheet();
+installBackup();installMode();installNet();installRemind();installAutoBackup();installTeach();installAlertSheet();installFixes();
 const NEEDS_ANDROID={};
 Object.keys(NEEDS_ANDROID).forEach(k=>{A[k]=()=>toast(NEEDS_ANDROID[k]+' is added in the next build','alert')});
 }
