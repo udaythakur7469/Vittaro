@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="add_expense" android:enabled="true" android:icon="@drawable/sc_add_expense" android:shortcutShortLabel="@string/sc_add_expense">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="io.github.udaythakur7469.vittaro" android:targetClass="io.github.udaythakur7469.vittaro.MainActivity">
+            <extra android:name="vittaro_action" android:value="add_expense" />
+        </intent>
+    </shortcut>
+    <shortcut android:shortcutId="add_income" android:enabled="true" android:icon="@drawable/sc_add_income" android:shortcutShortLabel="@string/sc_add_income">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="io.github.udaythakur7469.vittaro" android:targetClass="io.github.udaythakur7469.vittaro.MainActivity">
+            <extra android:name="vittaro_action" android:value="add_income" />
+        </intent>
+    </shortcut>
+    <shortcut android:shortcutId="review" android:enabled="true" android:icon="@drawable/sc_review" android:shortcutShortLabel="@string/sc_review">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="io.github.udaythakur7469.vittaro" android:targetClass="io.github.udaythakur7469.vittaro.MainActivity">
+            <extra android:name="vittaro_action" android:value="review" />
+        </intent>
+    </shortcut>
+</shortcuts>

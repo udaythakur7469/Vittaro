@@ -118,7 +118,7 @@ async function makeVault(u){
 async function finishSetup(){
   const u=S.setup,r=u.made;if(!r){toast('Go back and choose a protection mode','alert');return}
   S.security.lockType=u.type==='pw'?'Password':u.type==='pin6'?'PIN (6 digits)':'PIN (4 digits)';S.security.mode=u.mode;
-  S.security.finger=!!(u.finger&&Native.biometric);S.security.face=!!(u.face&&Native.biometric);S.security.autoLock='30 sec';S.smsOn=false;S.bpw=u.mode==='easy'?u.bpw:'';
+  S.security.finger=!!((u.finger||u.face)&&Native.biometric);S.security.face=false;S.security.autoLock='30 sec';S.smsOn=false;S.bpw=u.mode==='easy'?u.bpw:'';
   LOCK.type=u.type;LOCK.len=u.type==='pin6'?6:4;
   if(u.mode==='easy')await Store.setDeviceKey(APP.devKey);
   const meta=Object.assign({},r.meta,{fail:{n:0,until:0},pol:polFromState()});APP.meta=meta;APP.session=r.session;APP.lastPol=JSON.stringify(meta.pol);
@@ -196,7 +196,7 @@ A.suNext=async d=>{
   if(wantSms)await setSmsOn(true);
 };
 A.lockNow=()=>{if(IS_DEMO){lockApp();return}persistNow().then(lockApp)};
-installBackup();installMode();installNet();installRemind();installAutoBackup();installTeach();installAlertSheet();installFixes();
+installBackup();installMode();installNet();installRemind();installAutoBackup();installTeach();installAlertSheet();installFixes();installPolish();
 const NEEDS_ANDROID={};
 Object.keys(NEEDS_ANDROID).forEach(k=>{A[k]=()=>toast(NEEDS_ANDROID[k]+' is added in the next build','alert')});
 }

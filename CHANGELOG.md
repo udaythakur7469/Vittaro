@@ -2,6 +2,13 @@
 
 Vittaro has not had a public release yet. These are the build sittings so far; the first public release will be 1.0.0, after real-phone testing.
 
+## 0.8.4
+- Back button closes drawers and returns to the previous page. The app opens on Home after unlock.
+- Fingerprint prompt opens by itself. One switch for fingerprint or face unlock.
+- App icon shortcuts added. Keyboard no longer overlaps the number pad.
+- Home, Insights and More no longer show sample or empty statistics. "Good night" greeting.
+- Fixed: scrolled content under the status bar; setup screen flicker.
+
 ## 0.8.3
 - Fixed: no amount could be saved in the Android app; the category could not be chosen on the Add screen.
 - Android now asks for notification permission for reminders.

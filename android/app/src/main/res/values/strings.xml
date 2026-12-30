@@ -4,4 +4,7 @@
     <string name="title_activity_main">Vittaro</string>
     <string name="package_name">io.github.udaythakur7469.vittaro</string>
     <string name="custom_url_scheme">io.github.udaythakur7469.vittaro</string>
+    <string name="sc_add_expense">Add expense</string>
+    <string name="sc_add_income">Add income</string>
+    <string name="sc_review">Review bank messages</string>
 </resources>
