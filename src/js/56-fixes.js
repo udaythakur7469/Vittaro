@@ -145,8 +145,6 @@ A.personDel=d=>{if(S.txns.some(t=>t.person===d.n)){toast('Delete their entries f
 const np=A.newPerson;A.newPerson=d=>{const n=val('newp'),same=Object.keys(PEOPLE).find(x=>x.toLowerCase()===n.toLowerCase());if(same){A.setPerson({n:same,from:d.from});return}np(d)};
 
 /* ---------- home with no budget, and no made-up insights ---------- */
-const hv=homeView;homeView=()=>{let h=hv();if(!S.budgets.total)h=h.replace(/<div class="hero">[\s\S]*?<div class="mini">/,`<div class="hero"><div class="lbl">No budget set</div><div class="mut">Set a monthly budget to see what is safe to spend each day.</div><button class="btn pri" style="margin-top:14px" data-a="goMore" data-p="budgets">Set a budget</button><div class="mini">`);
-  if(!leaks(snapshot().P).n&&!subsFound().length)h=h.replace(/<div class="sec"><h3>Noticed for you[\s\S]*?(?=<div class="sec"><h3>Goals)/,'');return h};
 
 /* ---------- ask for the lock again before backups and exports ---------- */
 const guard=fn=>d=>{if(!S.security.reask||!APP.meta){fn(d);return}const w=topSheet();openSheet('auth');A.authGo=async()=>{const v=val('au2');if(!v)return;

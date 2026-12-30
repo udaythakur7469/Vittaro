@@ -1,6 +1,6 @@
 {
   "name": "vittaro",
-  "version": "0.8.4",
+  "version": "0.8.5",
   "description": "Vittaro: an offline personal spending ledger for Android",
   "main": "index.js",
   "scripts": {

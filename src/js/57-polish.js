@@ -2,7 +2,7 @@
    Demo mode never calls installPolish(), so the frozen design reference stays the same. */
 const NAV={hist:[],cur:null,going:false};
 const navSnap=()=>({tab:S.tab,nav:(S.nav[S.tab]||[]).slice(),k:S.tab+'/'+(S.nav[S.tab]||[]).map(x=>x.p).join('/')});
-function navReset(){S.tab='home';S.nav={home:[],txns:[],analytics:[],more:[]};S.sheets=[];S.f={q:'',kind:'all',acct:'all',open:false};S.an.tab='overview';NAV.hist=[];NAV.cur=null}
+function navReset(){S.tab='home';S.nav={home:[],txns:[],analytics:[],more:[]};S.sheets=[];S.f={q:'',kind:'all',acct:'all',cat:'',sub:'',open:false};S.an.tab='overview';NAV.hist=[];NAV.cur=null}
 function goBack(){
   const prev=NAV.hist.pop();
   if(prev){S.tab=prev.tab;if(S.nav[prev.tab])S.nav[prev.tab]=prev.nav.slice()}
@@ -13,38 +13,46 @@ function goBack(){
 function vittaroBack(){
   if(S.setup){if(S.setup.step>0&&S.setup.step<6){A.suBack();return true}return false}
   if(S.locked){if(LOCK.phase!=='enter'){A.lockBack();return true}return false}
-  if(S.sheets.length){closeSheet();return true}
+  if(S.sheets.length){const t=topSheet();if(t.n==='catpick'&&t.p.open){t.p.open=null;renderSheets()}else closeSheet();return true}
   return goBack()}
 
 function greeting(h){return h>=5&&h<12?'Good morning':h>=12&&h<17?'Good afternoon':h>=17&&h<21?'Good evening':'Good night'}
 const spendCount=()=>S.txns.filter(t=>t.kind==='expense').length;
 const foodDeliveries=()=>S.txns.filter(t=>t.kind==='expense'&&t.sub==='Food delivery'&&t.date>=addDays(TODAY,-90)).length;
+const firstDay=()=>S.txns.reduce((a,t)=>t.date<a?t.date:a,TODAY);
 function frag(h){const d=document.createElement('div');d.innerHTML=h;return d}
 function dropSection(d,title){const s=[...d.querySelectorAll('.sec')].find(x=>x.querySelector('h3').textContent===title);if(!s)return;const n=s.nextElementSibling;if(n)n.remove();s.remove()}
 function insightCards(){
-  const card=(c,i,t,p)=>`<div class="ins" style="--c:${c}"><span class="ci" style="--c:${c}">${ic(i)}</span><h4>${t}</h4><p>${p}</p></div>`;let h='';
-  const lk=leaks(snapshot().P),sb=subsFound();
-  if(lk.n>=3)h+=card('var(--acc)','search','Small things, big total',`${lk.n} spends of ₹300 or less added up to <b>${mh(lk.total)}</b> this month.${lk.top[0]&&lk.top[0][0]?' Most of it went to '+esc(lk.top[0][0])+'.':''}`);
-  if(sb.length){const m=sum(sb,x=>x.a);h+=card('var(--info)','repeat',sb.length+(sb.length===1?' subscription':' subscriptions')+' found',`<b>${mh(m)}</b> a month, or ${mh(m*12)} a year.`)}
-  if(foodDeliveries()>=3)h+=card('var(--exp)','flame','Weekend food habit',weekendDelivery()+'% of your food delivery spending happens Friday to Sunday.');
-  return h}
+  const card=(c,i,t,p)=>`<div class="ins" style="--c:${c}"><span class="ci" style="--c:${c}">${ic(i)}</span><h4>${t}</h4><p>${p}</p></div>`;
+  const lk=leaks(snapshot().P),sb=subsFound(),m=sum(sb,x=>x.a);
+  return card('var(--acc)','search','Small things, big total',lk.n>=3?`${lk.n} spends of ₹300 or less added up to <b>${mh(lk.total)}</b> this month.${lk.top[0]&&lk.top[0][0]?' Most of it went to '+esc(lk.top[0][0])+'.':''}`:'Add a few small spends to see where they go.')
+   +card('var(--info)','repeat',sb.length?sb.length+(sb.length===1?' subscription':' subscriptions')+' found':'Subscriptions',sb.length?`<b>${mh(m)}</b> a month, or ${mh(m*12)} a year.`:'Monthly subscriptions you record show up here.')
+   +card('var(--exp)','flame','Weekend food habit',foodDeliveries()>=3?weekendDelivery()+'% of your food delivery spending happens Friday to Sunday.':'Needs at least 3 food delivery entries.')}
+const hint=(title,text,btn,attrs)=>`<div class="card none"><b>${title}</b><div class="mu">${text}</div>${btn?`<button class="btn sm" ${attrs}>${btn}</button>`:''}</div>`;
+function fillSection(d,title,html){const s=[...d.querySelectorAll('.sec')].find(x=>x.querySelector('h3').textContent===title);if(!s)return;const n=s.nextElementSibling;if(n)n.remove();s.insertAdjacentHTML('afterend',html)}
 function polishHome(html){
   const d=frag(html),s=snapshot();
   const t=d.querySelector('.hdr .t'),sub=d.querySelector('.hdr .s');
   if(t)t.textContent=greeting(new Date().getHours());
-  if(sub&&!s.budget)sub.textContent=DAYS[D(TODAY).getDay()]+', '+fdate(TODAY);
+  if(!s.budget){
+    if(sub)sub.textContent=DAYS[D(TODAY).getDay()]+', '+fdate(TODAY);
+    const hero=d.querySelector('.hero');
+    hero.querySelector('.big').textContent='—';
+    hero.querySelector('.mut').textContent='Set a monthly budget to see what is safe to spend each day.';
+    const row=hero.querySelector('.row2'),info=row.lastElementChild;
+    info.innerHTML=`<div class="mut" style="font-size:12.5px;margin-bottom:8px">No budget set · day ${s.elapsed} of ${s.P.days}</div><button class="btn pri sm" data-a="goMore" data-p="budgets">Set a budget</button>`}
   const st=d.querySelectorAll('.stat span');
   if(st.length===4){
     const prev=spendNet(inR(periodAt(1)).filter(x=>x.date<=addDays(periodAt(1).start,s.elapsed-1)));
     if(!prev){st[1].textContent='This month';st[1].className='mu'}
     if(!s.inc){st[2].textContent='Add income to see this';st[2].className='mu';d.querySelectorAll('.stat b')[2].textContent='—';const mini=d.querySelectorAll('.mini b')[2];if(mini)mini.textContent='—'}
     const n=streak();d.querySelectorAll('.stat b')[3].textContent=n+(n===1?' day':' days');if(!n)st[3].textContent='Days without spending'}
-  if(!s.ups.length)dropSection(d,'Coming up');
-  if(!Object.keys(S.budgets.cats).length)dropSection(d,'Budget watch');
-  if(!S.goals.length)dropSection(d,'Goals');
-  dropSection(d,'Noticed for you');
-  const cards=insightCards(),recent=[...d.querySelectorAll('.sec')].find(x=>x.querySelector('h3').textContent==='Recent');
-  if(cards&&recent)recent.insertAdjacentHTML('beforebegin',secH('Noticed for you')+`<div class="hs">${cards}</div>`);
+  if(!ACCTS.length)d.querySelector('.hero').insertAdjacentHTML('beforebegin',hint('Start with an account','Add a bank account, card or cash. Then record your first entry.','Add an account','data-a="sheet" data-s="addAcct"'));
+  if(!s.ups.length)fillSection(d,'Coming up',hint('Nothing coming up','Bills and card dues appear here before they are due.','Add a bill','data-a="sheet" data-s="addBill"'));
+  if(!Object.keys(S.budgets.cats).length)fillSection(d,'Budget watch',hint('No category budgets yet','Set limits to see how much of each is left.','Set budgets','data-a="goMore" data-p="budgets"'));
+  if(!S.goals.length)fillSection(d,'Goals',hint('No goals yet','Save towards something and watch it grow.','Add a goal','data-a="sheet" data-s="goalNew"'));
+  if(!S.txns.length)fillSection(d,'Recent',hint('No entries yet','Your latest spending and income appear here.','Add an entry','data-a="tab" data-t="add"'));
+  fillSection(d,'Noticed for you',`<div class="hs">${insightCards()}</div>`);
   return d.innerHTML}
 
 /* ---------- quick unlock opens by itself ---------- */
@@ -66,7 +74,58 @@ function watchKeyboard(){
   window.addEventListener('resize',check);if(window.visualViewport)window.visualViewport.addEventListener('resize',check);
   document.addEventListener('focusin',check);document.addEventListener('focusout',()=>setTimeout(check,50));check()}
 
+/* ---------- Activity filters in a drawer ---------- */
+const allCats=()=>CATS.concat(INCATS);
+function installFilters(){
+  const ft=filteredTxns;filteredTxns=()=>ft().filter(t=>(!S.f.cat||t.cat===S.f.cat)&&(!S.f.sub||t.sub===S.f.sub));
+  A.toggleF=()=>{S.f.open=false;openSheet('filters',{acct:S.f.acct,cat:S.f.cat||'',sub:S.f.sub||''})};
+  const chip=(k,v,label,on)=>`<button class="chip ${on?'on':''}" data-a="fdraft" data-k="${k}" data-v="${esc(v)}">${esc(label)}</button>`;
+  const wrap=h=>`<div class="chips" style="flex-wrap:wrap;margin:0 0 6px;overflow:visible">${h}</div>`;
+  SH.filters=p=>{const c=p.cat&&catOf(p.cat);return{title:'Filters',
+    body:`<span class="flab">Account</span>`+wrap(chip('acct','all','All accounts',p.acct==='all')+ACCTS.map(a=>chip('acct',a.id,a.name,p.acct===a.id)).join(''))
+      +`<span class="flab">Category</span>`+wrap(chip('cat','','All categories',!p.cat)+allCats().map(x=>chip('cat',x.id,x.name,p.cat===x.id)).join(''))
+      +(c?`<span class="flab">Sub-category</span>`+wrap(chip('sub','','All',!p.sub)+c.subs.map(x=>chip('sub',x,x,p.sub===x)).join('')):''),
+    foot:`<div class="btns"><button class="btn" data-a="fclear">Clear</button><button class="btn pri" data-a="fapply">Apply</button></div>`}};
+  A.fdraft=d=>{const p=topSheet().p;p[d.k]=d.v;if(d.k==='cat')p.sub='';renderSheets()};
+  A.fapply=()=>{const p=topSheet().p;Object.assign(S.f,{acct:p.acct,cat:p.cat,sub:p.sub});closeSheet();render()};
+  A.fclear=()=>{Object.assign(S.f,{acct:'all',cat:'',sub:''});closeSheet();render()};
+  const tv=txnsView;txnsView=()=>{const h=tv(),on=[];
+    if(S.f.acct!=='all')on.push(acct(S.f.acct).name);if(S.f.cat)on.push(catOf(S.f.cat).name);if(S.f.sub)on.push(S.f.sub);
+    return on.length?h.replace('<div id="txlist">',()=>`<div class="chips"><button class="chip on" data-a="fclear" aria-label="Clear filters">${esc(on.join(' · '))} ✕</button></div><div id="txlist">`):h}}
+
+/* ---------- category drawer: a grid, then its own sub-category list ---------- */
+function installCategories(){
+  const row=(a,attrs,icn,color,label)=>`<button class="row" data-a="${a}" ${attrs}><span class="ci sm" style="--c:${color}">${ic(icn)}</span><div class="m"><b>${label}</b></div></button>`;
+  const incomeFor=p=>p.from==='add'?S.add.kind==='income':p.from==='review'?!!(S.review&&S.review.kind==='income'):!!(S.txns.find(x=>x.id===p.id)||{kind:''}).kind.match(/^income$/);
+  SH.catpick=p=>{p.from=p.from||'add';
+    const inc=incomeFor(p),open=p.open?catOf(p.open):null,who=`data-from="${p.from}" data-id="${p.id||''}"`;
+    if(open){const col=COLORS[open.c],set=s=>`${who} data-c="${open.id}" data-sub="${esc(s)}"`;
+      return{title:esc(open.name),body:`<button class="btn sm ghost" data-a="catOpen" data-c="${open.id}" style="width:auto;margin-bottom:10px">${ic('back')}All categories</button><div class="list">`
+        +row('setCat',set(''),open.ic,col,'Just '+esc(open.name))
+        +open.subs.filter(s=>!S.hidCats[open.id+'/'+s]).map(s=>row('setCat',set(s),open.ic,col,esc(s))).join('')
+        +row('subNew',`${who} data-c="${open.id}"`,'plus','var(--acc)','Add sub-category')+`</div>`}}
+    const list=(inc?INCATS:CATS).filter(c=>!S.hidCats[c.id]);
+    return{title:'Category',body:`<div class="grid4">${list.map(c=>`<button class="gc" data-a="catOpen" data-c="${c.id}"><span class="ci" style="--c:${COLORS[c.c]}">${ic(c.ic)}</span>${esc(c.name)}</button>`).join('')}<button class="gc" data-a="catNew" ${who} data-inc="${inc?1:''}"><span class="ci" style="--c:var(--acc)">${ic('plus')}</span>New</button></div>`}};
+  const nameSheet=(title,ph,a)=>({title,body:`<label class="field">${ic('tag')}<input id="nn" placeholder="${ph}" maxlength="24" autocomplete="off"></label>`,foot:`<button class="btn pri" data-a="${a}">Add</button>`});
+  A.catNew=d=>openSheet('newCat',{from:d.from,id:d.id,inc:d.inc});
+  A.subNew=d=>openSheet('newSub',{from:d.from,id:d.id,c:d.c});
+  SH.newCat=()=>nameSheet('New category','Category name','catSave');
+  SH.newSub=()=>nameSheet('New sub-category','Sub-category name','subSave');
+  const typed=()=>{const n=(($('#nn')||{}).value||'').trim();if(!n)toast('Type a name','alert');return n};
+  const same=(a,b)=>a.toLowerCase()===b.toLowerCase();
+  A.catSave=()=>{const n=typed();if(!n)return;const p=topSheet().p,list=p.inc?INCATS:CATS;
+    let c=list.find(x=>same(x.name,n));
+    if(!c){c={id:'u'+Date.now(),name:n,ic:'tag',c:list.length%12,need:false,subs:['General']};list.push(c)}
+    delete S.hidCats[c.id];S.sheets.pop();A.setCat({c:c.id,sub:'',from:p.from,id:p.id})};
+  A.subSave=()=>{const n=typed();if(!n)return;const p=topSheet().p,c=catOf(p.c);
+    let s=c.subs.find(x=>same(x,n));if(!s){s=n;c.subs.push(n)}
+    delete S.hidCats[c.id+'/'+s];S.sheets.pop();A.setCat({c:c.id,sub:s,from:p.from,id:p.id})}}
+
 function installPolish(){
+  installFilters();installCategories();
+  COLORS[7]='#E8C98A';   /* soft gold instead of lime ("Other") */
+  /* An older build saved a sample notification. Remove it wherever it was kept. */
+  const dr=dataRestore;dataRestore=o=>{dr(o);S.notifLog=(S.notifLog||[]).filter(n=>n.t!=='Netflix is due in 2 days'||n.b!=='Amounts stay hidden on your lock screen.')};
   /* Banks start without the sample account digits. */
   Object.values(BANKS).forEach(b=>{b.last='';b.acct=''});
   const rv=SH.review;SH.review=()=>{const r=rv();r.body=r.body.replace(/ · ••(?=<\/b>)/,'');return r};
@@ -87,28 +146,40 @@ function installPolish(){
     if(s.budget)c.push({ok:s.proj<=s.budget,t:'On pace to finish under budget',d:`Projected ${mh(s.proj)} vs ${mh(s.budget)}`});
     if(s.inc)c.push({ok:s.rate>=20,t:'Saving at least 20% of income',d:`You are saving ${s.rate}%`});
     if(s.spent)c.push({ok:s.wants/s.spent<=.35,t:'Wants under 35% of spending',d:`Wants are ${pct(s.wants,s.spent)}% so far`});
-    c.push({ok:s.nsDays>=4,t:'At least 4 no-spend days',d:`${s.nsDays} so far this month`});
-    const n=c.filter(x=>x.ok).length;return{checks:c,g:['D','C','B','B+','A'][Math.round(n/c.length*4)]}};
-  /* Days before your first entry are not "no-spend days". */
-  const snap=snapshot;snapshot=()=>{const s=snap(),first=S.txns.reduce((a,t)=>t.date<a?t.date:a,TODAY);let n=0;
-    for(let d=s.P.start>first?s.P.start:first;d<TODAY;d=addDays(d,1))if(!s.dm[d])n++;s.nsDays=n;return s};
+    if(S.txns.length)c.push({ok:s.nsDays>=4,t:'At least 4 no-spend days',d:`${s.nsDays} so far this month`});
+    const n=c.filter(x=>x.ok).length;
+    return c.length?{checks:c,g:['D','C','B','B+','A'][Math.round(n/c.length*4)]}:{checks:[],g:'—'}};
+  /* Days before the first entry are blank, not "no spend". */
+  const hm=heatmap;heatmap=s=>{const d=frag(hm(s)),first=firstDay(),none=!S.txns.length;
+    d.querySelectorAll('button.ns').forEach(b=>{if(none||b.dataset.d<first)b.classList.remove('ns')});return d.innerHTML};
+  /* Every card stays; one without the data to draw it says what it needs. */
+  const card=(d,title)=>[...d.querySelectorAll('.card')].find(c=>{const b=c.querySelector('b');return b&&b.textContent.includes(title)});
+  const blank=(d,title,text)=>{const c=card(d,title);if(c)c.innerHTML=`<b style="font-size:16px">${title}</b><div class="mu" style="margin-top:4px">${text}</div>`};
   const ov=anOverview;anOverview=s=>{
-    let h=ov(s);if(s.budget)return h;
-    const d=frag(h);
-    d.querySelectorAll('.card').forEach(c=>{const b=c.querySelector('b');if(b&&b.textContent==='Spending forecast')c.remove()});
-    d.querySelectorAll('.ctile').forEach(c=>{if(/Over daily budget|Daily budget/.test(c.textContent))c.remove()});
-    d.querySelectorAll('svg line[stroke="var(--info)"]').forEach(l=>{const x=l.nextElementSibling;if(x&&/Daily budget/.test(x.textContent))x.remove();l.remove()});
-    d.querySelectorAll('svg rect[fill="var(--exp)"]').forEach(r=>r.setAttribute('fill','var(--acc)'));
-    d.querySelectorAll('.clg span').forEach(x=>{if(/budget/i.test(x.textContent))x.remove()});
+    const d=frag(ov(Object.assign({},s,s.budget?{}:{proj:s.spent||1,budget:0})));
+    if(!s.budget){
+      blank(d,'Spending forecast','Set a monthly budget to see where this month is heading.');
+      d.querySelectorAll('.ctile').forEach(c=>{const t=c.querySelector('small').textContent;if(/budget/i.test(t)){c.querySelector('b').textContent='—';const e=c.querySelector('em');if(e)e.textContent='No budget set'}});
+      if(!s.spent)blank(d,'Daily spending','Add an expense to see one bar for each day.');
+      else{d.querySelectorAll('svg line[stroke="var(--info)"]').forEach(l=>{const x=l.nextElementSibling;if(x&&/Daily budget/.test(x.textContent))x.remove();l.remove()});
+        d.querySelectorAll('svg rect[fill="var(--exp)"]').forEach(r=>r.setAttribute('fill','var(--acc)'));
+        d.querySelectorAll('.clg span').forEach(x=>{if(/budget/i.test(x.textContent))x.remove()})}}
+    if(!S.txns.length){
+      const g=card(d,'Month-end report card');if(g)g.querySelector('.mu').textContent='Your grade appears after your first entries.';
+      d.querySelectorAll('.chk').forEach(x=>x.parentElement.remove());
+      d.querySelectorAll('.dc.ns').forEach(x=>x.classList.remove('ns'))}
+    else{const first=firstDay(),cells=d.querySelectorAll('.dc');cells.forEach((x,i)=>{if(addDays(TODAY,i-cells.length+1)<first)x.classList.remove('ns')})}
     return d.innerHTML};
-  const hab=anHabits;anHabits=s=>{
-    if(!spendCount())return `<div class="card"><b>No habits yet</b><div class="mu" style="margin-top:4px">They appear after you record some spending.</div></div>`;
-    const d=frag(hab(s)),drop=title=>d.querySelectorAll('.card').forEach(c=>{const b=c.querySelector('b');if(b&&b.textContent===title)c.remove()});
-    if(!wkday().some(x=>x.v))drop('Which days cost you most');
-    if(!leaks(s.P).n)drop('Leak finder');
-    if(!subsFound().length)drop('Subscription finder');
-    if(spendCount()<10)dropSection(d,'Habits spotted');
+  const ac=anCats;anCats=s=>{if(Object.values(s.cat).some(v=>v>0))return ac(s);
+    return `<div class="card" style="display:flex;align-items:center;gap:16px"><div class="ring0"><div><div class="mu xs">Spent</div><div class="disp" style="font-size:21px;font-weight:800">${mh(0)}</div></div></div><div class="fx1 mu xs">Your categories appear here once you add an expense.</div></div>`+hint('No spending yet','Each category shows its share and every entry.','Add an expense','data-a="tab" data-t="add"')};
+  const hab=anHabits;anHabits=s=>{const d=frag(hab(s));
+    if(!wkday().some(x=>x.v))blank(d,'Which days cost you most','Add expenses to compare your weekdays.');
+    if(!sum(Object.values(todPattern())))blank(d,'When you spend','Add expenses to see the times of day you spend.');
+    if(!leaks(s.P).n)blank(d,'Leak finder','Small spends of ₹300 or less add up here.');
+    if(!subsFound().length)blank(d,'Subscription finder','Charges that repeat every month are listed here.');
+    if(spendCount()<10){dropSection(d,'Habits spotted');d.firstElementChild.parentElement.insertAdjacentHTML('beforeend',secH('Habits spotted')+hint('Still learning','Habits appear after about 10 expenses.'))}
     return d.innerHTML};
+  const tl=txnListHtml;txnListHtml=l=>S.txns.length?tl(l):hint('No entries yet','Everything you add shows up here, newest first.',ACCTS.length?'Add entry':'Add an account',ACCTS.length?'data-a="tab" data-t="add"':'data-a="sheet" data-s="addAcct"');
   const mv=moreView;moreView=()=>{const d=frag(mv());
     if(!S.budgets.total){const t=d.querySelector('.mtile[data-p="budgets"]');t.querySelector('.bg').textContent='Not set';t.querySelector('small').textContent='Tap to set a monthly budget';const b=t.querySelector('.bar');if(b)b.remove()}
     return d.innerHTML};

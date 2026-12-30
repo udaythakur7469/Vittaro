@@ -2,6 +2,12 @@
 
 Vittaro has not had a public release yet. These are the build sittings so far; the first public release will be 1.0.0, after real-phone testing.
 
+## 0.8.5
+- New users see every card and section, each with its own empty state.
+- Activity filters moved to a drawer, with category and sub-category.
+- Sub-categories have their own list; add categories and sub-categories while adding an entry.
+- "Other" is soft gold. Removed a saved sample notification. Calendar no longer marks days before your first entry.
+
 ## 0.8.4
 - Back button closes drawers and returns to the previous page. The app opens on Home after unlock.
 - Fingerprint prompt opens by itself. One switch for fingerprint or face unlock.

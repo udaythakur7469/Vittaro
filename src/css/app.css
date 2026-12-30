@@ -363,3 +363,7 @@ button.row:active{background:var(--card2)}
 .zero .btn{width:auto;padding:12px 22px}
 @media (max-width:520px){.view{top:env(safe-area-inset-top);padding-top:16px!important}}
 body.typing #view .view div:has(>.kpad),body.typing #tabbar{display:none}
+.card.none{display:block}
+.card.none b{display:block}
+.card.none .btn{width:auto;margin-top:10px}
+.ring0{width:120px;height:120px;flex:none;border-radius:50%;border:16px solid var(--card2);display:grid;place-items:center;text-align:center}
