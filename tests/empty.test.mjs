@@ -23,7 +23,7 @@ test('screens show no undefined or NaN text with no data',async()=>{
 test('demo-only tools are hidden in the app',async()=>{
   const p=boot({storage:memStorage()});await runSetup(p,{});
   p.ev("goHub&&goHub()");const t=p.ev("document.querySelector('#view').textContent");
-  assert.ok(!/Demo tools|Replay setup/i.test(t));assert.ok(p.ev("document.body.classList.contains('app')"));p.ev("goMore('about')");assert.ok(/Version 0[.]8[.]0/.test(p.ev("document.querySelector('#view').textContent")));
+  assert.ok(!/Demo tools|Replay setup/i.test(t));assert.ok(p.ev("document.body.classList.contains('app')"));p.ev("goMore('about')");assert.ok(p.ev("document.querySelector('#view').textContent").includes('Version '+p.ev('APP_VERSION')));
 });
 test('first-use flow: add account, goal and an entry, then see them',async()=>{
   const p=boot({storage:memStorage()});await runSetup(p,{});

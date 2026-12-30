@@ -7,7 +7,7 @@ android {
         applicationId "io.github.udaythakur7469.vittaro"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode = Integer.parseInt(System.getenv("VITTARO_VERSION_CODE") ?: "0.8.2")
+        versionCode = Integer.parseInt(System.getenv("VITTARO_VERSION_CODE") ?: "1")
         versionName = System.getenv("VITTARO_VERSION_NAME") ?: "0.8.2"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
