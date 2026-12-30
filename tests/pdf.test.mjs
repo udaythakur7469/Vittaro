@@ -1,4 +1,4 @@
-import test,{after} from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import {execFileSync} from 'node:child_process';
+import test,{after} from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import {execFileSync,spawnSync} from 'node:child_process';import os from 'node:os';import path from 'node:path';
 import {boot,until,sleep,memStorage,runSetup,closeAll} from './helpers.mjs';
 after(()=>closeAll());
 test('weekly PDF export is a valid PDF with the right numbers and no raw rupee sign',async()=>{
@@ -9,7 +9,9 @@ test('weekly PDF export is a valid PDF with the right numbers and no raw rupee s
   const f=JSON.parse(p.ev('JSON.stringify(SAVED[0])'));assert.match(f.n,/^Vittaro-weekly-summary-.*\.pdf$/);assert.equal(f.m,'application/pdf');assert.ok(f.t.startsWith('%PDF-1.4')&&f.t.trimEnd().endsWith('%%EOF'));assert.ok(/^[\x00-\x7f]*$/.test(f.t));
   const m=f.t.match(/startxref\n(\d+)/);assert.ok(f.t.slice(+m[1]).startsWith('xref'));
   const offs=[...f.t.slice(+m[1]).matchAll(/(\d{10}) 00000 n/g)].map(x=>+x[1]);offs.forEach((o,i)=>assert.ok(f.t.slice(o).startsWith((i+1)+' 0 obj'),'object '+(i+1)));
-  fs.writeFileSync('/tmp/t.pdf',f.t,'latin1');const txt=execFileSync('pdftotext',['-layout','/tmp/t.pdf','-']).toString();
+  // Reading the text back needs the free 'pdftotext' program (poppler). Without it the file structure above is still checked and this step is skipped.
+  if(spawnSync('pdftotext',['-v']).error){console.log('note: pdftotext not installed, skipping the text read-back');return}
+  const tmp=path.join(os.tmpdir(),'vittaro-test-'+process.pid+'.pdf');fs.writeFileSync(tmp,f.t,'latin1');const txt=execFileSync('pdftotext',['-layout',tmp,'-']).toString();fs.unlinkSync(tmp);
   assert.match(txt,/Weekly summary/);assert.match(txt,/Spent\s+Rs 1,234\b/);assert.match(txt,/Income\s+Rs 50,000\b/);assert.match(txt,/Cafe \(Main\) \\ Road/);
 });
 test('a long list runs onto more pages and an empty period still makes a valid PDF',async()=>{

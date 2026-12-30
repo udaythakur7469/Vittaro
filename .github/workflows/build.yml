@@ -1,4 +1,4 @@
-name: Vittaro first release
+name: Build Vittaro
 
 on:
   push:
@@ -23,6 +23,8 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
+      - name: Install the PDF reader used by one test
+        run: sudo apt-get update && sudo apt-get install -y poppler-utils
       - run: npm ci
       - run: npm test
       - name: Run the app in real Chrome
