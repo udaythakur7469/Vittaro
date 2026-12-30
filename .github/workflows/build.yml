@@ -1,4 +1,4 @@
-name: Build Vittaro
+name: Vittaro first release
 
 on:
   push:
