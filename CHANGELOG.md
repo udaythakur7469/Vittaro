@@ -2,6 +2,9 @@
 
 Vittaro has not had a public release yet. These are the build sittings so far; the first public release will be 1.0.0, after real-phone testing.
 
+## 0.8.8
+- Fixed the broken layout of Insights → Reports.
+
 ## 0.8.7
 - Test notification button removed.
 - Read notifications are removed, with slide-in and slide-out animations.

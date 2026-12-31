@@ -49,3 +49,6 @@ test('read notifications are removed and there is no test button',async()=>{cons
   assert.ok(await until(()=>p.ev('S.notifLog.length')===0));assert.match(p.$('#sheets').textContent,/all caught up/);
   p.ev("S.sheets=[];renderSheets();A.tab({t:'more'});goMore('notifs')");assert.equal(p.$$('#view [data-a="testNotif"]').length,0);
   assert.equal(p.ev('COLORS[10]'),p.ev('COLORS[0]'));assert.deepEqual(p.errors,[])});
+test('Reports keeps each switch beside its card, inside the page',async()=>{const p=await app();p.ev("A.tab({t:'analytics'});A.antab({k:'reports'})");
+  assert.equal(p.$$('#view button button').length,0);assert.equal(p.$$('#view .card > .sw').length,2);
+  for(const x of p.$$('#view .btns, #view .rep, #view .tiny'))assert.ok(x.closest('.view'));assert.deepEqual(p.errors,[])});

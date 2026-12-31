@@ -374,3 +374,4 @@ body.typing #view .view div:has(>.kpad),body.typing #tabbar{display:none}
 .row.nout{animation:noutx .3s ease-in both;pointer-events:none}
 @keyframes ninx{from{transform:translateX(110%);opacity:0}}
 @keyframes noutx{to{transform:translateX(110%);opacity:0}}
+.rep{min-width:0;text-align:left;background:none;border:0;padding:0;color:inherit}

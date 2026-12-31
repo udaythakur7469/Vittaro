@@ -142,6 +142,9 @@ function installNotifications(){
 
 function installPolish(){
   installFilters();installCategories();
+  /* A switch cannot sit inside a button: the browser splits the card and breaks the page. Make them neighbours. */
+  const rp=anReports;anReports=s=>rp(s).replace(/<button class="card" style="display:block;width:100%" (data-a="sheet" data-s="report" data-w="\w+")><div class="fx">([\s\S]*?)(<button class="sw[\s\S]*?<\/button>)<\/div><\/button>/g,
+    '<div class="card fx"><button class="rep fx fx1" $1>$2</button>$3</div>');
   COLORS[7]=COLORS[0];   /* the app's gold instead of lime ("Other") */
   /* An older build saved a sample notification. Remove it wherever it was kept. */
   const dr=dataRestore;dataRestore=o=>{dr(o);S.notifLog=(S.notifLog||[]).filter(n=>!n.r&&n.t!=='Test notification'&&(n.t!=='Netflix is due in 2 days'||n.b!=='Amounts stay hidden on your lock screen.'))};
