@@ -12,6 +12,6 @@ const Store=(function(){
     meta:()=>ad.get('meta'),setMeta:m=>ad.set('meta',m),
     blob:()=>ad.get('data'),setBlob:b=>ad.set('data',b),
     deviceKey:()=>ad.get('devkey'),setDeviceKey:k=>ad.set('devkey',k),
-    async wipe(){await ad.del('meta');await ad.del('data');await ad.del('devkey')}
+    async wipe(){await ad.del('data');await ad.del('devkey');await ad.del('meta')}
   };
 })();

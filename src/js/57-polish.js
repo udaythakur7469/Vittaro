@@ -55,7 +55,38 @@ function polishHome(html){
   if(!S.goals.length)fillSection(d,'Goals',hint('No goals yet','Save towards something and watch it grow.','Add a goal','data-a="sheet" data-s="goalNew"'));
   if(!S.txns.length)fillSection(d,'Recent',hint('No entries yet','Your latest spending and income appear here.','Add an entry','data-a="tab" data-t="add"'));
   fillSection(d,'Noticed for you',`<div class="hs">${insightCards()}</div>`);
+  oneHeader(d);tapTiles(d,s);
   return d.innerHTML}
+
+/* The greeting keeps one line: the eye and the bell share one menu button. */
+function oneHeader(d){
+  const h=d.querySelector('.hdr'),unread=S.notifLog.filter(n=>!n.r).length;h.classList.add('home');
+  h.querySelector('.r').innerHTML=`<button class="ib" data-a="sheet" data-s="homeMenu" aria-label="Menu">${ic('list')}${unread?`<span class="dot">${unread}</span>`:''}</button>`}
+/* Every tile is a shortcut: to where its data is added when empty, to the details once it has some. */
+function tapTiles(d,s){
+  const set=(el,a,data)=>{if(!el)return;el.dataset.a=a;Object.assign(el.dataset,data||{});el.setAttribute('role','button');el.classList.add('tap')};
+  const add=(el,kind)=>set(el,'addKind',{k:kind}),list=(el,kind)=>set(el,'seeKind',{k:kind}),see=(el,k)=>set(el,'seeInsight',{k});
+  set(d.querySelector('.hero'),'goMore',{p:'budgets'});
+  const mini=d.querySelectorAll('.mini>div'),st=d.querySelectorAll('.stat');
+  [mini[0],st[0]].forEach(el=>s.inc?list(el,'income'):add(el,'income'));
+  [mini[1],st[1]].forEach(el=>s.spent?list(el,'expense'):add(el,'expense'));
+  [mini[2],st[2]].forEach(el=>s.inc?see(el,'trends'):add(el,'income'));
+  S.txns.length?see(st[3],'overview'):add(st[3],'expense');
+  const ins=d.querySelectorAll('.ins');
+  leaks(s.P).n>=3?see(ins[0],'habits'):add(ins[0],'expense');
+  subsFound().length?see(ins[1],'habits'):set(ins[1],'sheet',{s:'addBill'});
+  foodDeliveries()>=3?see(ins[2],'habits'):add(ins[2],'expense');
+  d.querySelectorAll('.card.none').forEach(c=>{const b=c.querySelector('button[data-a]');if(!b)return;
+    if(b.dataset.a==='tab')add(c,'expense'),add(b,'expense');else set(c,b.dataset.a,Object.assign({},b.dataset))})}
+function installTiles(){
+  A.addKind=d=>{if(!ACCTS.length){openSheet('addAcct');return}S.sheets=[];renderSheets();S.tab='add';resetAdd(d.k);render(true)};
+  A.seeKind=d=>{S.f={q:'',kind:d.k,acct:'all',cat:'',sub:'',open:false};A.tab({t:'txns'})};
+  A.seeInsight=d=>{S.an.tab=d.k;A.tab({t:'analytics'})};
+  SH.homeMenu=()=>{const unread=S.notifLog.filter(n=>!n.r).length;
+    const row=(a,icon,title,sub)=>`<button class="row" data-a="${a}"><span class="ci" style="--c:var(--acc)">${ic(icon)}</span><div class="m"><b>${title}</b><small>${sub}</small></div></button>`;
+    return{title:'Menu',body:`<div class="list">${row('menuNotifs','bell','Notifications',unread?unread+' new':'Nothing new')}${row('menuHide',S.hide?'eyeoff':'eye',S.hide?'Show amounts':'Hide amounts',S.hide?'Amounts are hidden now':'Keeps numbers private on screen')}</div>`}};
+  A.menuNotifs=()=>{S.sheets=[];openSheet('notifs')};
+  A.menuHide=()=>{closeSheet();A.hide()}}
 
 /* ---------- quick unlock opens by itself ---------- */
 function wantsBio(){const p=APP.meta&&APP.meta.pol;return !!(Native.p&&Native.biometric&&APP.meta&&APP.meta.bio&&p&&(p.finger||p.face))}
@@ -134,6 +165,7 @@ function installNotifications(){
   const leave=(items,then)=>{
     const rows=document.querySelectorAll('#sheets [data-a="notifTap"]');
     items.forEach((n,k)=>{n.r=1;const row=rows[S.notifLog.indexOf(n)];if(row){row.classList.remove('nin');row.style.animationDelay=Math.min(k,6)*50+'ms';row.classList.add('nout')}});
+    if(items.some(n=>n.k==='sms'))S.smsSeen=S.staged.map(x=>x.id);
     setTimeout(()=>{S.notifLog=S.notifLog.filter(n=>!items.includes(n));then()},Math.min(items.length,7)*50+320)};
   const redraw=()=>{if(S.locked)return;renderSheets();render()};
   A.readAll=()=>{const items=S.notifLog.filter(n=>!n.r);if(items.length)leave(items,()=>{redraw();toast('All caught up')})};
@@ -141,7 +173,7 @@ function installNotifications(){
     leave([n],()=>{if(n.k==='sms'&&S.staged.length&&!S.locked){S.sheets=[];renderSheets();A.reviewNext()}else redraw()})}}
 
 function installPolish(){
-  installFilters();installCategories();
+  installTiles();installFilters();installCategories();
   /* A switch cannot sit inside a button: the browser splits the card and breaks the page. Make them neighbours. */
   const rp=anReports;anReports=s=>rp(s).replace(/<button class="card" style="display:block;width:100%" (data-a="sheet" data-s="report" data-w="\w+")><div class="fx">([\s\S]*?)(<button class="sw[\s\S]*?<\/button>)<\/div><\/button>/g,
     '<div class="card fx"><button class="rep fx fx1" $1>$2</button>$3</div>');
@@ -228,6 +260,7 @@ function installPolish(){
         if(n.k==='home/')NAV.hist=[];else if(top&&top.k===n.k)NAV.hist.pop();else NAV.hist.push(NAV.cur)}
       NAV.cur=n}
     return rd(f)};
+  installContacts();
   A.back=()=>{goBack()};
   window.vittaroBack=vittaroBack;
   watchKeyboard();

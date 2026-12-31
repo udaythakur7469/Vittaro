@@ -2,6 +2,12 @@
 
 Vittaro has not had a public release yet. These are the build sittings so far; the first public release will be 1.0.0, after real-phone testing.
 
+## 0.8.9
+- Greeting stays on one line; hide amounts and notifications share one menu button.
+- Home tiles are tappable and open where their data is added or shown.
+- Your own contacts (family, friends, merchants, other) with search and sorting. Sample names removed.
+- Bank-message notifications clear everywhere once dealt with.
+
 ## 0.8.8
 - Fixed the broken layout of Insights → Reports.
 

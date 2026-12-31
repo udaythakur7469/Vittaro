@@ -282,6 +282,13 @@ public class VittaroNativePlugin extends Plugin {
         call.resolve(o);
     }
 
+    /** Removes Vittaro's notifications from the phone once there is nothing left to deal with. */
+    @PluginMethod
+    public void clearNotifications(PluginCall call) {
+        ((android.app.NotificationManager) getContext().getSystemService(android.content.Context.NOTIFICATION_SERVICE)).cancelAll();
+        call.resolve();
+    }
+
     @PluginMethod
     public void notifyNow(PluginCall call) {
         Reminders.show(getContext(), call.getInt("id", 77), call.getString("title", "Vittaro"), call.getString("body", ""));

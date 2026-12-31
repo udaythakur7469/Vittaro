@@ -375,3 +375,11 @@ body.typing #view .view div:has(>.kpad),body.typing #tabbar{display:none}
 @keyframes ninx{from{transform:translateX(110%);opacity:0}}
 @keyframes noutx{to{transform:translateX(110%);opacity:0}}
 .rep{min-width:0;text-align:left;background:none;border:0;padding:0;color:inherit}
+.hdr.home .l{flex:1}
+.hdr.home .l>div{min-width:0}
+.hdr.home .t{font-size:23px!important;white-space:nowrap}
+.hdr.home .s{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tap{cursor:pointer}
+.who{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 4px}
+.crow[hidden]{display:none}
+.cpick{flex:1;min-width:0;display:flex;align-items:center;gap:12px;background:none;border:0;padding:0;text-align:left;color:inherit}

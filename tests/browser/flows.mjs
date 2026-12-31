@@ -26,7 +26,7 @@ try{
   assert.equal(await ev(()=>ACCTS.length),3);
   const add=async(kind,amount)=>{await tap('[data-a=tab][data-t=add]');await tap(`[data-a=akind][data-k=${kind}]`);await keys(amount);
     if(['expense','income','refund'].includes(kind)){await tap('[data-a=sheet][data-s=catpick]');await tap('[data-a=catOpen]');await tap('[data-a=setCat]')}
-    if(['lend','borrow','receive','repay'].includes(kind)){await tap('[data-a=sheet][data-s=personpick]');await type('#newp','Asha');await tap('[data-a=newPerson]')}
+    if(['lend','borrow','receive','repay'].includes(kind)){await tap('[data-a=sheet][data-s=personpick]');await tap('[data-a=whoGroup][data-g=friend]');await type('#cq','Asha');await tap('[data-a=cAdd]')}
     const n=await ev(()=>S.txns.length);await tap('[data-a=save]');assert.equal(await ev(()=>S.txns.length),n+1,kind+' was not saved: '+JSON.stringify(await ev(()=>({add:S.add,sheets:S.sheets.map(x=>x.n),toast:(document.querySelector('.toast')||{}).textContent}))))};
   for(const k of ['expense','income','refund','transfer','lend','borrow','receive','repay'])await add(k,'100');
   await add('expense','100+50×2');assert.equal(await ev(()=>Math.max(...S.txns.map(t=>t.amt).filter(a=>a===20000))),20000,'calculator');

@@ -64,7 +64,7 @@ test('erase after wrong tries wipes everything and returns to setup',async()=>{
   const st=memStorage();const a=boot({storage:st});await runSetup(a,{});a.ev('S.security.erase=true;S.security.eraseN=5;render()');await sleep(500);
   assert.equal(st._m.get('meta').pol.erase,true);
   const b=boot({storage:st});await until(()=>!!b.$('#lock'));
-  for(let i=0;i<5;i++){const m=st._m.get('meta');if(m){m.fail.until=0;st._m.set('meta',m);b.ev('APP.meta&&(APP.meta.fail.until=0)')}await enterPin(b,'0000');await sleep(150)}
+  for(let i=0;i<5;i++){const m=st._m.get('meta');if(m){m.fail.until=0;st._m.set('meta',m);b.ev('APP.meta&&(APP.meta.fail.until=0)')}await enterPin(b,'0000');await until(()=>!st._m.get('meta')||st._m.get('meta').fail.n>i)}
   await until(()=>!st._m.get('meta'));assert.equal(st._m.get('data'),undefined);assert.ok(await until(()=>!!b.$('.setup')));
 });
 test('auto-lock locks after the chosen time away',async()=>{
