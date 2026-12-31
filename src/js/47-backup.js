@@ -4,6 +4,15 @@
 const FileIO={async save(name,text,mime){
   if(window.VittaroNative&&window.VittaroNative.saveFile)return window.VittaroNative.saveFile(name,text,mime||'application/octet-stream');
   const a=document.createElement('a'),u=URL.createObjectURL(new Blob([text],{type:mime||'application/octet-stream'}));a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);return true}};
+const KEEP_BACKUPS=2;
+/* On the phone every backup goes to one folder you choose. Older ones are removed only after the new one is written. */
+async function saveBackup(name,text){
+  if(!Native.p||!Native.p.writeToFolder)return FileIO.save(name,text);
+  if(!S.abFolder){const r=await Native.p.pickFolder();if(!r||!r.picked)throw new Error('no folder');S.abFolder=true}
+  try{await Native.p.writeToFolder({name,text})}catch(e){S.abFolder=false;throw e}
+  try{await Native.p.pruneFolder({prefix:'Vittaro-',keep:KEEP_BACKUPS})}catch(e){}
+  return true}
+function logBackup(kind,name,text){S.backups.unshift({id:'bk'+Date.now(),d:TODAY,t:NOWTIME,size:Math.max(1,Math.round(text.length/1024))+' KB',kind,name});S.backups=S.backups.slice(0,Native.p?KEEP_BACKUPS:30)}
 function stampName(){const d=new Date(),p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'-'+p(d.getHours())+p(d.getMinutes())}
 async function buildBackup(){
   if(!APP.session||!APP.meta)throw new Error('locked');
@@ -31,17 +40,16 @@ function installBackup(){
   A.backupNow=async()=>{
     if(APP.meta&&APP.meta.mode==='easy'&&!S.bpw){toast('Set a backup password first','alert');return}
     openSheet('backing');
-    try{const text=await buildBackup(),name='Vittaro-backup-'+stampName()+'.vittaro';await FileIO.save(name,text);
-      S.backups.unshift({id:'bk'+Date.now(),d:TODAY,t:NOWTIME,size:Math.max(1,Math.round(text.length/1024))+' KB',kind:'Manual',name});S.backups=S.backups.slice(0,30);
+    try{const text=await buildBackup(),name='Vittaro-backup-'+stampName()+'.vittaro';await saveBackup(name,text);logBackup('Manual',name,text);
       S.sheets=S.sheets.filter(x=>x.n!=='backing');renderSheets();render();toast('Backup saved and encrypted','cloud')}
     catch(e){S.sheets=S.sheets.filter(x=>x.n!=='backing');renderSheets();toast('Backup failed. Nothing was changed','alert')}};
   A.restoreGo=async()=>{
     const fi=$('#rf'),sec=($('#rs')||{}).value||'',file=fi&&fi.files&&fi.files[0];
     if(!file){toast('Choose a backup file','alert');return}if(!sec){toast('Type the PIN, password or recovery key','alert');return}
     let snap;try{snap=await readBackup(await file.text(),sec)}catch(e){toast(e.message==='notbackup'?'That is not a Vittaro backup':'Wrong PIN, password or key for this backup','alert');return}
-    try{const safety=await buildBackup();await FileIO.save('Vittaro-safety-copy-'+stampName()+'.vittaro',safety);S.backups.unshift({id:'bk'+Date.now(),d:TODAY,t:NOWTIME,size:Math.max(1,Math.round(safety.length/1024))+' KB',kind:'Safety copy'})}
+    try{const safety=await buildBackup(),sn='Vittaro-safety-copy-'+stampName()+'.vittaro';await saveBackup(sn,safety);logBackup('Safety copy',sn,safety)}
     catch(e){toast('Could not save a safety copy, so nothing was changed','alert');return}
-    const keep={security:S.security,bpw:S.bpw,backups:S.backups,autoBackup:S.autoBackup};
+    const keep={abFolder:S.abFolder,security:S.security,bpw:S.bpw,backups:S.backups,autoBackup:S.autoBackup};
     dataRestore(snap);Object.assign(S,keep);S.staged=S.staged||[];resetAdd();S.sheets=[];S.nav={home:[],txns:[],analytics:[],more:[]};
     await persistNow();renderSheets();render(true);toast('Restored. A safety copy of your old data was saved','cloud')};
   A.exportX=d=>{if(d.f==='PDF'){const t=topSheet(),w=!!(t&&t.n==='report'&&t.p&&t.p.w==='weekly');let pdf;try{pdf=reportPdf(w)}catch(e){toast('Could not make the PDF','alert');return}

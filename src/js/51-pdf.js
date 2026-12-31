@@ -28,8 +28,8 @@ function makePdf(title,lines){
   out+=`trailer\n<< /Size ${objs.length} /Root 1 0 R /Info << /Title (${pdfEsc(title)}) /Producer (Vittaro) >> >>\nstartxref\n${xr}\n%%EOF\n`;
   return out}
 function reportPdf(weekly){
-  const r=weekly?{start:addDays(TODAY,-6),end:TODAY}:periodAt(1),l=inR(r),sp=spendNet(l),inc=incomeSum(l);
-  const prev=weekly?spendNet(inR({start:addDays(TODAY,-13),end:addDays(TODAY,-7)})):spendNet(inR(periodAt(2)));
+  const r=weekly?{start:weekStart(TODAY),end:addDays(weekStart(TODAY),6)}:periodAt(1),l=inR(r),sp=spendNet(l),inc=incomeSum(l);
+  const prev=weekly?spendNet(inR({start:addDays(weekStart(TODAY),-7),end:addDays(TODAY,-7)})):spendNet(inR(periodAt(2)));
   const ch=prev?Math.round((sp-prev)/prev*100):null,money=v=>mt(v).replace('\u20B9','Rs ');
   const cats=Object.entries(catMap(l)).filter(e=>e[1]>0).sort((a,b)=>b[1]-a[1]);
   const L=[{t:'Vittaro',s:22,b:1},{t:(weekly?'Weekly':'Monthly')+' summary',s:14,g:4},{t:fdateY?fdateY(r.start)+' to '+fdateY(r.end):r.start+' to '+r.end,s:10,g:2,rule:1},

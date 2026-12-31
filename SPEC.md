@@ -40,7 +40,7 @@ Exactly two requests, at most once a day after unlock: exchange rates (jsDelivr,
 
 ## 7. Backup and export
 - Encrypted backup file: Strong mode backups carry the wrapped keys (the old PIN or recovery key opens them); Easy mode backups use a separate backup password (Argon2id). Restore saves a safety copy first.
-- Automatic backup to a folder chosen with the system picker, daily or weekly, last seven kept, made on the next unlock after it falls due (Android cannot reliably run the app at a fixed time while closed), and before the first run of a new version.
+- Automatic backup to a folder chosen with the system picker, daily or weekly, only the newest two backups kept (manual ones go to the same folder), made on the next unlock after it falls due (Android cannot reliably run the app at a fixed time while closed), and before the first run of a new version.
 - CSV (with spreadsheet-formula protection) and PDF summaries.
 
 ## 8. Widget

@@ -367,3 +367,4 @@ body.typing #view .view div:has(>.kpad),body.typing #tabbar{display:none}
 .card.none b{display:block}
 .card.none .btn{width:auto;margin-top:10px}
 .ring0{width:120px;height:120px;flex:none;border-radius:50%;border:16px solid var(--card2);display:grid;place-items:center;text-align:center}
+.dc.fut{opacity:.35}

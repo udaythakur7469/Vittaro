@@ -334,8 +334,9 @@ public class VittaroNativePlugin extends Plugin {
             call.reject("Folder not available");
             return;
         }
+        androidx.documentfile.provider.DocumentFile f = null;
         try {
-            androidx.documentfile.provider.DocumentFile f = dir.createFile("application/octet-stream", name);
+            f = dir.createFile("application/octet-stream", name);
             if (f == null) throw new IllegalStateException("create failed");
             try (OutputStream out = getContext().getContentResolver().openOutputStream(f.getUri(), "wt")) {
                 if (out == null) throw new IllegalStateException("no stream");
@@ -344,6 +345,7 @@ public class VittaroNativePlugin extends Plugin {
             }
             call.resolve();
         } catch (Exception e) {
+            if (f != null) f.delete();
             call.reject("Could not write the backup");
         }
     }

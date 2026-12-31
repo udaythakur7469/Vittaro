@@ -1,5 +1,5 @@
 import test,{after} from 'node:test';import assert from 'node:assert/strict';
-import {boot,runSetup,memStorage,closeAll} from './helpers.mjs';
+import {boot,runSetup,until,memStorage,closeAll} from './helpers.mjs';
 after(()=>closeAll());
 async function app(){const p=boot({storage:memStorage()});await runSetup(p,{});return p}
 const text=p=>p.ev("document.querySelector('#view').textContent");
@@ -32,3 +32,14 @@ test('new category and sub-category can be made while adding an entry',async()=>
   p.$('#nn').value='Pets';p.ev('A.catSave()');assert.equal(p.ev('catOf(S.add.cat).name'),'Pets');assert.equal(p.ev('S.sheets.length'),0);
   p.ev("openSheet('catpick',{from:'add'});A.catOpen({c:'food'})");assert.equal(p.ev('vittaroBack()'),true);assert.equal(p.ev('S.sheets.length'),1);
   p.ev("A.catOpen({c:'food'});A.subNew({from:'add',c:'food'})");p.$('#nn').value='Tiffin';p.ev('A.subSave()');assert.equal(p.ev('S.add.sub'),'Tiffin');assert.deepEqual(p.errors,[])});
+test('a week runs from Monday to Sunday',async()=>{const p=await app();
+  assert.deepEqual(['2026-12-28','2026-12-31','2027-01-03'].map(d=>p.ev(`weekStart('${d}')`)),['2026-12-28','2026-12-28','2026-12-28']);
+  addSpend(p);p.ev("openSheet('report',{w:'weekly'})");const t=p.$('#sheets').textContent;
+  assert.ok(t.includes(p.ev("fdate(weekStart(TODAY))"))&&t.includes(p.ev("fdate(addDays(weekStart(TODAY),6))")),t);
+  p.ev("S.sheets=[];renderSheets();A.tab({t:'analytics'})");assert.deepEqual(p.$$('#view .dgrid .wd').map(x=>x.textContent).slice(0,7),['M','T','W','T','F','S','S']);assert.deepEqual(p.errors,[])});
+test('a manual backup goes to the chosen folder and keeps two',async()=>{const p=await app();const log={files:[]};
+  p.w.__log=log;p.ev("Native.p={pickFolder:async()=>({picked:true}),writeToFolder:async o=>{__log.files.push(o.name)},pruneFolder:async o=>{__log.prune=o}}");
+  for(let i=1;i<=3;i++){p.ev('A.backupNow()');await until(()=>log.files.length===i&&!p.ev("S.sheets.length"))}
+  assert.equal(log.files.length,3);assert.equal(log.prune.keep,2);assert.equal(log.prune.prefix,'Vittaro-');assert.equal(p.ev('S.backups.length'),2)});
+test('no-spend days are outlined again, and the counts agree',async()=>{const p=await app();addSpend(p);p.ev("A.tab({t:'analytics'});A.antab({k:'overview'})");
+  const past=p.ev('snapshot().elapsed-1');assert.equal(p.$$('#view .heat button.ns').length,past);assert.equal(p.ev('snapshot().nsDays'),past);assert.equal(p.ev('streak()'),past);assert.equal(p.ev('COLORS[7]'),p.ev('COLORS[0]'));assert.deepEqual(p.errors,[])});

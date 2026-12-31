@@ -11,6 +11,7 @@ const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+Stri
 const addDays=(s,n)=>{const d=D(s);d.setDate(d.getDate()+n);return iso(d)};
 const diffDays=(a,b)=>Math.round((D(a)-D(b))/864e5);
 function setClock(){const n=new Date();TODAY=iso(n);NOWTIME=String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0')}
+const weekStart=s=>addDays(s,-((D(s).getDay()+6)%7));
 const fdate=s=>{const d=D(s);return d.getDate()+' '+MONTHS[d.getMonth()]};
 const fdateY=s=>fdate(s)+' '+D(s).getFullYear();
 function dayLabel(s){const n=diffDays(TODAY,s);if(n===0)return 'Today';if(n===1)return 'Yesterday';const d=D(s);return DAYS[d.getDay()]+', '+d.getDate()+' '+MONTHS[d.getMonth()]}

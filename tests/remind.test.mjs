@@ -30,9 +30,9 @@ test('the app sends reminders and the widget to Android, and the widget hides th
   const c=st.remCalls;p.ev('syncNative()');await sleep(30);assert.equal(st.remCalls,c);
   p.ev('lockApp()');await sleep(50);assert.equal(st.widget.amount,'Rs ••••');
 });
-test('automatic backup: needs a folder, runs when due, keeps seven, and says so when the folder fails',async()=>{
+test('automatic backup: needs a folder, runs when due, keeps two, and says so when the folder fails',async()=>{
   const {st,p}=await ready();p.ev("A.autoB({v:'daily'})");await until(()=>p.ev('S.autoBackup')==='daily');await until(()=>(st.files||[]).length===1);
-  assert.match(st.files[0].name,/^Vittaro-auto-.*\.vittaro$/);assert.ok(!st.files[0].text.includes('Bank'));assert.equal(st.pruned.keep,7);assert.equal(st.pruned.prefix,'Vittaro-auto-');assert.equal(p.ev("S.backups[0].kind"),'Auto, daily');
+  assert.match(st.files[0].name,/^Vittaro-auto-.*\.vittaro$/);assert.ok(!st.files[0].text.includes('Bank'));assert.equal(st.pruned.keep,2);assert.equal(st.pruned.prefix,'Vittaro-');assert.equal(p.ev("S.backups[0].kind"),'Auto, daily');
   await p.ev('autoBackupCheck()');assert.equal(st.files.length,1);
   p.ev("S.backups[0].d=addDays(TODAY,-2)");await p.ev('autoBackupCheck()');assert.equal(st.files.length,2);
   st.fail=true;p.ev("S.backups[0].d=addDays(TODAY,-2)");await p.ev('autoBackupCheck()');assert.equal(p.ev('S.abFolder'),false);

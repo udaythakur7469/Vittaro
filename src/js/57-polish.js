@@ -20,6 +20,8 @@ function greeting(h){return h>=5&&h<12?'Good morning':h>=12&&h<17?'Good afternoo
 const spendCount=()=>S.txns.filter(t=>t.kind==='expense').length;
 const foodDeliveries=()=>S.txns.filter(t=>t.kind==='expense'&&t.sub==='Food delivery'&&t.date>=addDays(TODAY,-90)).length;
 const firstDay=()=>S.txns.reduce((a,t)=>t.date<a?t.date:a,TODAY);
+/* No-spend days count from the start of this budget month (or your first entry, if earlier). Nothing before any entry. */
+const countFrom=()=>{const f=firstDay(),m=periodAt(0).start;return !S.txns.length?TODAY:f<m?f:m};
 function frag(h){const d=document.createElement('div');d.innerHTML=h;return d}
 function dropSection(d,title){const s=[...d.querySelectorAll('.sec')].find(x=>x.querySelector('h3').textContent===title);if(!s)return;const n=s.nextElementSibling;if(n)n.remove();s.remove()}
 function insightCards(){
@@ -123,7 +125,7 @@ function installCategories(){
 
 function installPolish(){
   installFilters();installCategories();
-  COLORS[7]='#E8C98A';   /* soft gold instead of lime ("Other") */
+  COLORS[7]=COLORS[0];   /* the app's gold instead of lime ("Other") */
   /* An older build saved a sample notification. Remove it wherever it was kept. */
   const dr=dataRestore;dataRestore=o=>{dr(o);S.notifLog=(S.notifLog||[]).filter(n=>n.t!=='Netflix is due in 2 days'||n.b!=='Amounts stay hidden on your lock screen.')};
   /* Banks start without the sample account digits. */
@@ -131,10 +133,11 @@ function installPolish(){
   const rv=SH.review;SH.review=()=>{const r=rv();r.body=r.body.replace(/ · ••(?=<\/b>)/,'');return r};
 
   const hv=homeView;homeView=()=>polishHome(hv());
-  streak=()=>{const ex=new Set(S.txns.filter(t=>t.kind==='expense').map(t=>t.date)),first=S.txns.reduce((a,t)=>t.date<a?t.date:a,TODAY);
+  streak=()=>{const ex=new Set(S.txns.filter(t=>t.kind==='expense').map(t=>t.date)),first=countFrom();
     let n=0,d=addDays(TODAY,-1);while(d>=first&&!ex.has(d)&&n<400){n++;d=addDays(d,-1)}return n};
-  bestStreak=P=>{const first=S.txns.reduce((a,t)=>t.date<a?t.date:a,TODAY);let b=0,c=0;
+  bestStreak=P=>{const first=countFrom();let b=0,c=0;
     for(let d=P.start>first?P.start:first;d<TODAY;d=addDays(d,1)){if(S.txns.some(t=>t.date===d&&t.kind==='expense'))c=0;else{c++;b=Math.max(b,c)}}return b};
+  const snap=snapshot;snapshot=()=>{const s=snap();if(!S.txns.length)s.nsDays=0;return s};
   const name=t=>t.merchant||t.note||t.sub||catOf(t.cat).name;
   leaks=r=>{const l=inR(r).filter(t=>t.kind==='expense'&&t.amt<=30000),m={};l.forEach(t=>{const k=name(t);m[k]=(m[k]||0)+t.amt});
     return{n:l.length,total:sum(l,t=>t.amt),top:Object.entries(m).sort((a,b)=>b[1]-a[1]).slice(0,3)}};
@@ -149,9 +152,8 @@ function installPolish(){
     if(S.txns.length)c.push({ok:s.nsDays>=4,t:'At least 4 no-spend days',d:`${s.nsDays} so far this month`});
     const n=c.filter(x=>x.ok).length;
     return c.length?{checks:c,g:['D','C','B','B+','A'][Math.round(n/c.length*4)]}:{checks:[],g:'—'}};
-  /* Days before the first entry are blank, not "no spend". */
-  const hm=heatmap;heatmap=s=>{const d=frag(hm(s)),first=firstDay(),none=!S.txns.length;
-    d.querySelectorAll('button.ns').forEach(b=>{if(none||b.dataset.d<first)b.classList.remove('ns')});return d.innerHTML};
+  /* Before the first entry there are no "no spend" days to outline. */
+  const hm=heatmap;heatmap=s=>{const d=frag(hm(s));if(!S.txns.length)d.querySelectorAll('button.ns').forEach(b=>b.classList.remove('ns'));return d.innerHTML};
   /* Every card stays; one without the data to draw it says what it needs. */
   const card=(d,title)=>[...d.querySelectorAll('.card')].find(c=>{const b=c.querySelector('b');return b&&b.textContent.includes(title)});
   const blank=(d,title,text)=>{const c=card(d,title);if(c)c.innerHTML=`<b style="font-size:16px">${title}</b><div class="mu" style="margin-top:4px">${text}</div>`};
@@ -168,7 +170,6 @@ function installPolish(){
       const g=card(d,'Month-end report card');if(g)g.querySelector('.mu').textContent='Your grade appears after your first entries.';
       d.querySelectorAll('.chk').forEach(x=>x.parentElement.remove());
       d.querySelectorAll('.dc.ns').forEach(x=>x.classList.remove('ns'))}
-    else{const first=firstDay(),cells=d.querySelectorAll('.dc');cells.forEach((x,i)=>{if(addDays(TODAY,i-cells.length+1)<first)x.classList.remove('ns')})}
     return d.innerHTML};
   const ac=anCats;anCats=s=>{if(Object.values(s.cat).some(v=>v>0))return ac(s);
     return `<div class="card" style="display:flex;align-items:center;gap:16px"><div class="ring0"><div><div class="mu xs">Spent</div><div class="disp" style="font-size:21px;font-weight:800">${mh(0)}</div></div></div><div class="fx1 mu xs">Your categories appear here once you add an expense.</div></div>`+hint('No spending yet','Each category shows its share and every entry.','Add an expense','data-a="tab" data-t="add"')};

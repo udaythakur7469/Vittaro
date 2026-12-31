@@ -1,14 +1,12 @@
 /* Automatic backups. Android does not let an app run reliably at 03:00 while it is closed, so Vittaro makes the backup
    the next time you open and unlock it after it falls due. The file goes to the folder you chose.
    A backup is also made the first time you open a new version, before anything else changes. */
-function autoDueAt(){const mode=S.autoBackup;if(mode==='off')return null;const last=S.backups.find(b=>/^Auto/.test(b.kind));if(!last)return 0;const days=mode==='daily'?1:7;return Date.parse(addDays(last.d,days)+'T00:00:00')}
+function autoDueAt(){const mode=S.autoBackup;if(mode==='off')return null;const last=S.backups[0];if(!last)return 0;const days=mode==='daily'?1:7;return Date.parse(addDays(last.d,days)+'T00:00:00')}
 async function runAutoBackup(reason){
   if(!Native.p||!S.abFolder||A.runAutoBackup.busy)return false;A.runAutoBackup.busy=true;
   try{
     const text=await buildBackup(),name=(reason==='update'?'Vittaro-before-update-'+APP_VERSION+'-':'Vittaro-auto-')+stampName()+'.vittaro';
-    await Native.p.writeToFolder({name,text});
-    S.backups.unshift({id:'bk'+Date.now(),d:TODAY,t:NOWTIME,size:Math.max(1,Math.round(text.length/1024))+' KB',kind:reason==='update'?'Before update':'Auto, '+S.autoBackup,name});S.backups=S.backups.slice(0,30);
-    try{await Native.p.pruneFolder({prefix:'Vittaro-auto-',keep:7})}catch(e){}
+    await saveBackup(name,text);logBackup(reason==='update'?'Before update':'Auto, '+S.autoBackup,name,text);
     render();return true}
   catch(e){S.abFolder=false;toast('Automatic backup could not save. Choose the folder again.','alert');render();return false}
   finally{A.runAutoBackup.busy=false}}

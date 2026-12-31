@@ -11,7 +11,7 @@ A.modeGo=async()=>{
   A.modeGo.busy=true;
   try{
     if(!(await verifySecret(sec))){toast('Wrong '+(LOCK.type==='pw'?'password':'PIN'),'alert');return}
-    try{const safety=await buildBackup();await FileIO.save('Vittaro-before-switch-'+stampName()+'.vittaro',safety);S.backups.unshift({id:'bk'+Date.now(),d:TODAY,t:NOWTIME,size:Math.max(1,Math.round(safety.length/1024))+' KB',kind:'Safety copy'})}
+    try{const safety=await buildBackup(),sn='Vittaro-before-switch-'+stampName()+'.vittaro';await saveBackup(sn,safety);logBackup('Safety copy',sn,safety)}
     catch(e){toast('The safety backup was not saved, so nothing was changed','alert');return}
     if(toEasy){const dk=await Vault.newDeviceKey(),m=await Vault.toEasy(APP.meta,APP.session,sec,dk);
       await Store.setDeviceKey(dk);APP.devKey=dk;APP.meta=m;S.security.mode='easy';S.bpw=bpw;await Store.setMeta(m);

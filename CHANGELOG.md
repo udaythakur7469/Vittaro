@@ -2,6 +2,10 @@
 
 Vittaro has not had a public release yet. These are the build sittings so far; the first public release will be 1.0.0, after real-phone testing.
 
+## 0.8.6
+- Backups go to one folder and only the newest two are kept.
+- A week is Monday to Sunday in the weekly summary, its PDF and the streak grid.
+
 ## 0.8.5
 - New users see every card and section, each with its own empty state.
 - Activity filters moved to a drawer, with category and sub-category.

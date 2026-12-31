@@ -28,7 +28,7 @@ This is **Sitting 8** (version 0.8.0). Each sitting ends with something that run
 
 - Reminders: daily nudge, bills due soon, weekly and monthly summary ready, backup reminder. The app works out what and when; Android fires them. Texts are generic (no bill names, no amounts) unless you switch on "Show amounts on lock screen". Quiet hours are respected. Android may deliver them a few minutes late; they are re-armed after the phone restarts.
 - Home-screen widget: "Safe to spend today". Shows hidden dots until you switch on "Show amounts on widget". It is set back to hidden dots whenever Vittaro locks. Long-press the home screen, choose Widgets, find Vittaro.
-- Automatic backup to a folder you choose (system folder picker). **Honest limit:** Android does not reliably run an app at 03:00 while it is closed, so the backup is made the next time you open and unlock Vittaro after it falls due (daily or weekly). The last 7 automatic backups are kept. A backup is also made before the first run of a new version.
+- Automatic backup to a folder you choose (system folder picker). **Honest limit:** Android does not reliably run an app at 03:00 while it is closed, so the backup is made the next time you open and unlock Vittaro after it falls due (daily or weekly). Only the newest two backup files are kept. A backup is also made before the first run of a new version. Manual backups go to the same folder, and only the newest two backup files are kept there.
 - The behaviour of all of this is tested with a stand-in for the Android plugin. The Java itself is not compiled or run by me. Expect the first GitHub build to possibly show a Gradle or Java error; send me the red text.
 
 **New in Sitting 8: release preparation and a real-browser check**
