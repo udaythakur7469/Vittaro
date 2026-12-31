@@ -2,6 +2,10 @@
 
 Vittaro has not had a public release yet. These are the build sittings so far; the first public release will be 1.0.0, after real-phone testing.
 
+## 0.9.0
+- Type any budget amount. New category button on Budgets.
+- Adding a contact opens its own form.
+
 ## 0.8.9
 - Greeting stays on one line; hide amounts and notifications share one menu button.
 - Home tiles are tappable and open where their data is added or shown.

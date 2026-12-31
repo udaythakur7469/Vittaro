@@ -260,7 +260,7 @@ function installPolish(){
         if(n.k==='home/')NAV.hist=[];else if(top&&top.k===n.k)NAV.hist.pop();else NAV.hist.push(NAV.cur)}
       NAV.cur=n}
     return rd(f)};
-  installContacts();
+  installContacts();installBudgets();
   A.back=()=>{goBack()};
   window.vittaroBack=vittaroBack;
   watchKeyboard();

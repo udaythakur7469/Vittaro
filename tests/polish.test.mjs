@@ -64,8 +64,8 @@ const stage=(p,id,name)=>p.ev(`S.staged.push({id:'${id}',bank:Object.keys(BANKS)
 test('received money uses your own contacts, never a sample name, and remembers them',async()=>{const p=await app();addSpend(p);stage(p,'s1','RAVI KUMAR');
   p.ev("startReview('s1');A.rvKind({k:'receive'})");assert.equal(p.ev('S.review.person'),'');assert.ok(!/Rohan/.test(p.$('#sheets').textContent));
   p.ev('A.rvConfirm()');assert.equal(p.ev('S.staged.length'),1);
-  p.$('#sheets [data-a="whoGroup"][data-g="friend"]').click();assert.match(p.$('#cadd').textContent,/Ravi Kumar/);assert.ok(p.$('#cq'));
-  p.$('#sheets [data-a="cAdd"]').click();assert.equal(p.ev('S.review.person'),'Ravi Kumar');assert.equal(p.ev("PEOPLE['Ravi Kumar'].g"),'friend');
+  p.$('#sheets [data-a="whoGroup"][data-g="friend"]').click();assert.ok(p.$('#cq'));
+  p.$('#sheets [data-a="cAdd"]').click();assert.equal(p.$('#cn').value,'Ravi Kumar');p.$('#sheets [data-a="cNewSave"]').click();assert.equal(p.ev('S.review.person'),'Ravi Kumar');assert.equal(p.ev("PEOPLE['Ravi Kumar'].g"),'friend');
   p.ev('A.rvConfirm()');stage(p,'s2','RAVI KUMAR');p.ev("startReview('s2')");assert.equal(p.ev('S.review.person'),'Ravi Kumar');
   p.ev("S.sheets=[];A.whoGroup({g:'friend',from:'add'});A.cSort({k:'az'});IN.cq('zz')");assert.equal(p.$$('#sheets .crow:not([hidden])').length,0);
   p.ev("A.cEdit({n:'Ravi Kumar'});IN.cn('Ravi');A.cGroup({g:'family'});A.cSave()");assert.equal(p.ev("PEOPLE.Ravi.g"),'family');assert.ok(p.ev("S.txns.some(t=>t.person==='Ravi')"));assert.deepEqual(p.errors,[])});
@@ -73,3 +73,10 @@ test('a bank-message notification lives exactly as long as there is something to
   const sms=()=>p.ev("S.notifLog.filter(n=>n.k==='sms').map(n=>n.t).join('|')");assert.equal(sms(),'2 bank messages to review');
   p.ev("startReview('a');S.sheets=[];renderSheets()");assert.equal(sms(),'2 bank messages to review');
   p.ev("startReview('a');A.rvDismiss()");assert.equal(sms(),'1 bank message to review');p.ev("startReview('b');A.rvDismiss()");assert.equal(sms(),'');assert.deepEqual(p.errors,[])});
+test('budgets take a typed amount and a new category; new contacts use a form',async()=>{const p=await app();
+  p.ev("A.tab({t:'more'});goMore('budgets')");p.$('#view [data-s="amount"]').click();p.$('#amt').value='12,750';p.ev('A.amountSave()');assert.equal(p.ev('S.budgets.total'),1275000);
+  p.ev('A.totalBudget({d:-1})');assert.equal(p.ev('S.budgets.total'),1025000);
+  p.$('#view [data-s="budgetCat"]').click();p.$('#bn').value='Eggs';p.$('#amt').value='600';p.ev('A.budgetCatSave()');
+  assert.equal(p.ev("S.budgets.cats[CATS.find(c=>c.name==='Eggs').id]"),60000);
+  p.ev("A.tab({t:'add'});A.whoGroup({g:'family',from:'add'});A.cAdd()");assert.equal(p.ev('topSheet().n'),'contactNew');assert.equal(p.ev('vittaroBack()'),true);assert.equal(p.ev('topSheet().n'),'contacts');
+  p.ev("A.cAdd();IN.cn('Asha');A.cNewSave()");assert.equal(p.ev('S.add.who'),'Asha');assert.equal(p.ev("PEOPLE.Asha.g"),'family');assert.equal(p.ev('S.sheets.length'),0);assert.deepEqual(p.errors,[])});

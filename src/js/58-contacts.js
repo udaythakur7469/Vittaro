@@ -20,7 +20,7 @@ function pickContact(n,p){
   if(p.from==='review'){const r=S.review,st=r&&S.staged.find(x=>x.id===r.id);r.person=n;r.merchant=n;if(st&&st.merchant)S.alias[aliasKey(st.merchant)]=n}
   else if(p.from==='add'){S.add.person=n;S.add.who=n}
   else{const t=S.txns.find(x=>x.id===p.id);if(t){if(['lend','borrow','receive','repay'].includes(t.kind))t.person=n;else t.merchant=n}}
-  S.sheets=S.sheets.filter(s=>!['who','contacts','contactEdit','personpick'].includes(s.n));renderSheets();render()}
+  S.sheets=S.sheets.filter(s=>!['who','contacts','contactNew','contactEdit','personpick'].includes(s.n));renderSheets();render()}
 const groupChips=(from,id,current)=>`<div class="who">${GROUPS.map(([g,label,icon])=>`<button class="chip ${current===g?'on':''}" data-a="whoGroup" data-g="${g}" data-from="${from}" data-id="${id||''}">${ic(icon)}${g==='friend'?'Friend':g==='merchant'?'Merchant':label}</button>`).join('')}</div>`;
 const whoLabel=n=>n?`${esc(n)}${PEOPLE[n]&&PEOPLE[n].g?' · '+groupName(PEOPLE[n].g):''}`:'Choose who';
 
@@ -28,19 +28,20 @@ function installContactSheets(){
   const who=p=>({title:'Who is it?',body:`<p class="mu" style="margin-bottom:12px">Pick a group.</p>`+groupChips(p.from||'add',p.id)});
   SH.who=who;SH.personpick=who;
   const suggestion=p=>{if(p.from!=='review')return'';const st=S.staged.find(x=>x.id===S.review.id);return st&&st.merchant&&!S.alias[aliasKey(st.merchant)]?cleanM(st.merchant):''};
-  const addLabel=p=>{const n=(p.q||'').trim()||suggestion(p);return n?'Add “'+esc(n)+'”':'Add new (type the name above)'};
   A.whoGroup=d=>openSheet('contacts',{g:d.g,from:d.from,id:d.id,q:'',sort:'recent',menu:false});
   SH.contacts=p=>{const q=(p.q||'').trim().toLowerCase(),list=sortContacts(contacts().filter(x=>x.g===p.g),p.sort);
     return{title:groupName(p.g),body:`<div class="fx" style="gap:8px"><label class="field fx1" style="margin:0">${ic('search')}<input id="cq" data-in="cq" value="${esc(p.q)}" placeholder="Search" maxlength="40" autocomplete="off"></label><button class="ib" data-a="cSortMenu" aria-label="Sort">${ic('list')}</button></div>`
       +(p.menu?`<div class="who">${SORTS.map(([k,l])=>`<button class="chip ${p.sort===k?'on':''}" data-a="cSort" data-k="${k}">${l}</button>`).join('')}</div>`:'')
       +`<div class="list" style="margin-top:12px">${list.map(x=>`<div class="row crow" data-n="${esc(x.n.toLowerCase())}" ${q&&!x.n.toLowerCase().includes(q)?'hidden':''}><button class="cpick" data-a="cPick" data-n="${esc(x.n)}"><span class="av" style="--c:${COLORS[x.c]}">${esc(x.n[0].toUpperCase())}</span><div class="m"><b>${esc(x.n)}</b><small>${x.used?x.used+(x.used===1?' entry':' entries')+' · '+mt(x.amt):'No entries yet'}</small></div></button><button class="ib" data-a="cEdit" data-n="${esc(x.n)}" aria-label="Edit ${esc(x.n)}">${ic('edit')}</button></div>`).join('')}`
-      +`<button class="row" data-a="cAdd"><span class="ci" style="--c:var(--acc)">${ic('plus')}</span><div class="m"><b id="cadd">${addLabel(p)}</b></div></button></div>`}};
-  IN.cq=v=>{const p=topSheet().p,q=v.trim().toLowerCase();p.q=v;document.querySelectorAll('#sheets .crow').forEach(r=>{r.hidden=!!q&&!r.dataset.n.includes(q)});const a=$('#cadd');if(a)a.innerHTML=addLabel(p)};
+      +`<button class="row" data-a="cAdd"><span class="ci" style="--c:var(--acc)">${ic('plus')}</span><div class="m"><b>Add new</b></div></button></div>`}};
+  IN.cq=v=>{const p=topSheet().p,q=v.trim().toLowerCase();p.q=v;document.querySelectorAll('#sheets .crow').forEach(r=>{r.hidden=!!q&&!r.dataset.n.includes(q)})};
   A.cSortMenu=()=>{const p=topSheet().p;p.menu=!p.menu;renderSheets()};
   A.cSort=d=>{const p=topSheet().p;p.sort=d.k;p.menu=false;renderSheets()};
   A.cPick=d=>{const p=topSheet().p,x=contacts().find(c=>c.n===d.n);saveContact(d.n,x&&x.g);pickContact(d.n,p)};
-  A.cAdd=()=>{const p=topSheet().p;let n=(p.q||'').trim()||suggestion(p);if(!n){toast('Type the name in the search bar','alert');return}
-    n=Object.keys(PEOPLE).find(x=>x.toLowerCase()===n.toLowerCase())||n;saveContact(n,p.g);pickContact(n,p)};
+  A.cAdd=()=>{const p=topSheet().p;openSheet('contactNew',{g:p.g,from:p.from,id:p.id,name:(p.q||'').trim()||suggestion(p)})};
+  SH.contactNew=p=>({title:'New contact',body:`<label class="field">${ic('user')}<input id="cn" data-in="cn" value="${esc(p.name)}" placeholder="Name" maxlength="40" autocomplete="off"></label><span class="flab">Group</span><div class="who">${GROUPS.map(([g,l])=>`<button class="chip ${p.g===g?'on':''}" data-a="cGroup" data-g="${g}">${l}</button>`).join('')}</div>`,foot:`<button class="btn pri" data-a="cNewSave">Save</button>`});
+  A.cNewSave=()=>{const p=topSheet().p;let n=(p.name||'').trim();if(!n){toast('Type a name','alert');return}
+    n=contacts().map(c=>c.name||c.n).find(x=>x.toLowerCase()===n.toLowerCase())||n;saveContact(n,p.g);pickContact(n,p)};
   A.cEdit=d=>openSheet('contactEdit',{n:d.n,g:(contacts().find(c=>c.n===d.n)||{}).g||'other',name:d.n});
   SH.contactEdit=p=>({title:'Edit contact',body:`<label class="field">${ic('user')}<input id="cn" data-in="cn" value="${esc(p.name)}" maxlength="40" autocomplete="off"></label><span class="flab">Group</span><div class="who">${GROUPS.map(([g,l])=>`<button class="chip ${p.g===g?'on':''}" data-a="cGroup" data-g="${g}">${l}</button>`).join('')}</div>`,foot:`<button class="btn pri" data-a="cSave">Save</button>`});
   IN.cn=v=>{topSheet().p.name=v};
