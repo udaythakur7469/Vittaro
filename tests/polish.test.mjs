@@ -43,3 +43,9 @@ test('a manual backup goes to the chosen folder and keeps two',async()=>{const p
   assert.equal(log.files.length,3);assert.equal(log.prune.keep,2);assert.equal(log.prune.prefix,'Vittaro-');assert.equal(p.ev('S.backups.length'),2)});
 test('no-spend days are outlined again, and the counts agree',async()=>{const p=await app();addSpend(p);p.ev("A.tab({t:'analytics'});A.antab({k:'overview'})");
   const past=p.ev('snapshot().elapsed-1');assert.equal(p.$$('#view .heat button.ns').length,past);assert.equal(p.ev('snapshot().nsDays'),past);assert.equal(p.ev('streak()'),past);assert.equal(p.ev('COLORS[7]'),p.ev('COLORS[0]'));assert.deepEqual(p.errors,[])});
+test('read notifications are removed and there is no test button',async()=>{const p=await app();
+  p.ev("notify({t:'One',b:'x'});notify({t:'Two',b:'y'});openSheet('notifs')");assert.equal(p.$$('#sheets .row.nin').length,2);
+  p.ev('A.readAll()');assert.equal(p.$$('#sheets .row.nout').length,2);
+  assert.ok(await until(()=>p.ev('S.notifLog.length')===0));assert.match(p.$('#sheets').textContent,/all caught up/);
+  p.ev("S.sheets=[];renderSheets();A.tab({t:'more'});goMore('notifs')");assert.equal(p.$$('#view [data-a="testNotif"]').length,0);
+  assert.equal(p.ev('COLORS[10]'),p.ev('COLORS[0]'));assert.deepEqual(p.errors,[])});

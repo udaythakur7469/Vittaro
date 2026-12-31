@@ -180,12 +180,6 @@ A.rulesLoad=async()=>{const f=$('#rif').files[0];if(!f){toast('Choose a file','a
     j.banks.forEach(b=>{b=String(b).slice(0,30);if(b&&!S.customBanks.includes(b))S.customBanks.push(b)});closeSheet();render();toast(n+' merchant rules imported')}
   catch(e){toast('That is not a Vittaro rules file','alert')}};
 
-/* ---------- test notification ---------- */
-A.testNotif=()=>{const t='Test notification',b='Notifications from Vittaro are working.';notify({k:'test',ic:'bell',c:'var(--acc)',t,b});
-  if(!Native.p||!Native.p.notifyNow)return;
-  const blocked=()=>toast('Allow notifications for Vittaro in Android settings','alert');
-  askNotify().then(ok=>ok?Native.p.notifyNow({id:remHash('test'+Date.now()),title:t,body:b}):blocked()).catch(blocked)};
-
 let asked=false;
 const ub=unlock;unlock=function(){ub();setTimeout(postRecurring,600)};
 let seen='';setInterval(()=>{if(!S.locked&&!S.setup&&!asked){asked=true;askNotify().catch(()=>{})}

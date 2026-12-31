@@ -123,11 +123,30 @@ function installCategories(){
     let s=c.subs.find(x=>same(x,n));if(!s){s=n;c.subs.push(n)}
     delete S.hidCats[c.id+'/'+s];S.sheets.pop();A.setCat({c:c.id,sub:s,from:p.from,id:p.id})}}
 
+/* ---------- notifications: slide in from the right, leave to the right once read ---------- */
+function installNotifications(){
+  document.body.classList.add('vapp');
+  const pg=PG.notifs;PG.notifs=()=>{const d=frag(pg()),b=d.querySelector('[data-a="testNotif"]');if(b)b.remove();return d.innerHTML};
+  const sh=SH.notifs;SH.notifs=()=>{const r=sh(),d=frag(r.body),list=d.querySelector('.list');
+    if(!S.notifLog.length){list.outerHTML='<div class="empty">You are all caught up.</div>';r.foot=''}
+    else if(S._anim)list.querySelectorAll('.row').forEach((x,i)=>{x.classList.add('nin');x.style.animationDelay=Math.min(i,6)*60+'ms'});
+    r.body=d.innerHTML;return r};
+  const leave=(items,then)=>{
+    const rows=document.querySelectorAll('#sheets [data-a="notifTap"]');
+    items.forEach((n,k)=>{n.r=1;const row=rows[S.notifLog.indexOf(n)];if(row){row.classList.remove('nin');row.style.animationDelay=Math.min(k,6)*50+'ms';row.classList.add('nout')}});
+    setTimeout(()=>{S.notifLog=S.notifLog.filter(n=>!items.includes(n));then()},Math.min(items.length,7)*50+320)};
+  const redraw=()=>{if(S.locked)return;renderSheets();render()};
+  A.readAll=()=>{const items=S.notifLog.filter(n=>!n.r);if(items.length)leave(items,()=>{redraw();toast('All caught up')})};
+  A.notifTap=d=>{const n=S.notifLog[+d.i];if(!n||n.r)return;
+    leave([n],()=>{if(n.k==='sms'&&S.staged.length&&!S.locked){S.sheets=[];renderSheets();A.reviewNext()}else redraw()})}}
+
 function installPolish(){
   installFilters();installCategories();
   COLORS[7]=COLORS[0];   /* the app's gold instead of lime ("Other") */
   /* An older build saved a sample notification. Remove it wherever it was kept. */
-  const dr=dataRestore;dataRestore=o=>{dr(o);S.notifLog=(S.notifLog||[]).filter(n=>n.t!=='Netflix is due in 2 days'||n.b!=='Amounts stay hidden on your lock screen.')};
+  const dr=dataRestore;dataRestore=o=>{dr(o);S.notifLog=(S.notifLog||[]).filter(n=>!n.r&&n.t!=='Test notification'&&(n.t!=='Netflix is due in 2 days'||n.b!=='Amounts stay hidden on your lock screen.'))};
+  COLORS[10]=COLORS[0];   /* Personal care: the app's gold, not a pale peach */
+  installNotifications();
   /* Banks start without the sample account digits. */
   Object.values(BANKS).forEach(b=>{b.last='';b.acct=''});
   const rv=SH.review;SH.review=()=>{const r=rv();r.body=r.body.replace(/ · ••(?=<\/b>)/,'');return r};

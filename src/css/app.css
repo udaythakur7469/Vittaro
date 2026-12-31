@@ -368,3 +368,9 @@ body.typing #view .view div:has(>.kpad),body.typing #tabbar{display:none}
 .card.none .btn{width:auto;margin-top:10px}
 .ring0{width:120px;height:120px;flex:none;border-radius:50%;border:16px solid var(--card2);display:grid;place-items:center;text-align:center}
 .dc.fut{opacity:.35}
+.vapp .banner{animation:ninx .45s cubic-bezier(.2,.9,.25,1) both}
+.vapp .banner.out{animation:noutx .4s ease both}
+.row.nin{animation:ninx .38s cubic-bezier(.2,.9,.25,1) both}
+.row.nout{animation:noutx .3s ease-in both;pointer-events:none}
+@keyframes ninx{from{transform:translateX(110%);opacity:0}}
+@keyframes noutx{to{transform:translateX(110%);opacity:0}}

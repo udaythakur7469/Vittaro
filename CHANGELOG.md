@@ -2,6 +2,11 @@
 
 Vittaro has not had a public release yet. These are the build sittings so far; the first public release will be 1.0.0, after real-phone testing.
 
+## 0.8.7
+- Test notification button removed.
+- Read notifications are removed, with slide-in and slide-out animations.
+- Personal care uses the app's gold.
+
 ## 0.8.6
 - Backups go to one folder and only the newest two are kept.
 - A week is Monday to Sunday in the weekly summary, its PDF and the streak grid.
