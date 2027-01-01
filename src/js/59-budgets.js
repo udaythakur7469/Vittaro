@@ -7,6 +7,9 @@ function installBudgets(){
     let chips=d.querySelector('[data-a="budgetAdd"]');chips=chips&&chips.parentElement;
     if(!chips){const list=d.querySelector('.list');list.insertAdjacentHTML('afterend','<span class="flab">Add a budget</span><div class="who"></div>');chips=list.nextElementSibling.nextElementSibling}
     chips.insertAdjacentHTML('beforeend',`<button class="chip" data-a="sheet" data-s="budgetCat">${ic('plus')}New</button>`);
+    /* The −/+ control shows the exact figure: "13k" for 12,500 reads as the wrong amount. */
+    const step=d.querySelector('.stp b');if(step)step.textContent=mt(S.budgets.total);
+    if(S.pref.startDay>1){const s=snapshot(),sub=d.querySelector('.hdr .s');if(sub)sub.textContent=fdate(s.P.start)+' – '+fdate(addDays(s.P.start,s.P.days-1))}
     return d.innerHTML};
   const be=SH.budgetEdit;SH.budgetEdit=p=>{const o=be(p);o.body+=`<button class="btn" style="margin-top:10px" data-a="sheet" data-s="amount" data-c="${p.c}">${ic('edit')}Type an amount</button>`;return o};
   SH.amount=p=>{const v=p.c?S.budgets.cats[p.c]:S.budgets.total;return{title:p.c?esc(catOf(p.c).name)+' budget':'Monthly budget',

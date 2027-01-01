@@ -59,6 +59,7 @@ public class SmsReceiver extends BroadcastReceiver {
             String sender = e.getKey(), body = e.getValue().toString();
             if (!HEADER.matcher(sender).matches()) continue;
             if (!MONEY.matcher(body).find()) continue;
+            if (sp.getStringSet("not_payment", java.util.Collections.<String>emptySet()).contains(NotPay.hash(NotPay.signature(sender, body)))) continue;
             SmsQueue.add(ctx, sender, body, ts);
             AlertEngine.onSms(ctx, sender, body);
             kept = true;

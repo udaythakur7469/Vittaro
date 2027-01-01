@@ -2,6 +2,13 @@
 
 Vittaro has not had a public release yet. These are the build sittings so far; the first public release will be 1.0.0, after real-phone testing.
 
+## 0.9.1
+- In-app updates: see what changed, download and install from About.
+- Mark a bank message as "not a payment" so it is not flagged again.
+- Fixed: the widget hid amounts even with "Show amounts" on.
+- The budget period is shown by its dates. License opens on GitHub.
+- Budgets: the −/+ control shows the exact amount instead of a rounded one.
+
 ## 0.9.0
 - Type any budget amount. New category button on Budgets.
 - Adding a contact opens its own form.

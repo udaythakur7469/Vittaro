@@ -10,7 +10,7 @@ function typeFromLabel(l){return /Password/.test(l)?'pw':/6/.test(l)?'pin6':'pin
 function zeroCard(icn,title,text,btn,attrs){return `<div class="zero"><span class="ci lg" style="--c:var(--acc)">${ic(icn)}</span><b>${title}</b><p>${text}</p>${btn?`<button class="btn pri" ${attrs}>${btn}</button>`:''}</div>`}
 function emptyMock(){
   ACCTS.length=0;BILLS.length=0;for(const k of Object.keys(PEOPLE))delete PEOPLE[k];
-  Object.assign(S,{receipts:{},fmtRules:[],bankInfo:{},alias:{},smsSeen:[],txns:[],staged:[],goals:[],rules:[],customBanks:[],backups:[],notifLog:[],paid:{},hidCats:{},needOver:{},pin:'',theme:'system',hide:false,autoBackup:'off',widgetAmt:false,bpw:''});
+  Object.assign(S,{receipts:{},fmtRules:[],bankInfo:{},alias:{},smsSeen:[],notPay:[],txns:[],staged:[],goals:[],rules:[],customBanks:[],backups:[],notifLog:[],paid:{},hidCats:{},needOver:{},pin:'',theme:'system',hide:false,autoBackup:'off',widgetAmt:false,bpw:''});
   S.budgets={total:0,cats:{},alert80:true,alert100:true};
   S.pref={startDay:1,lakh:true,week:'Mon',nudge:'21:00',reportW:true,reportM:true};
   S.security={mode:'strong',autoLock:'30 sec',erase:false,eraseN:10,shot:true,reask:true,finger:false,face:false,lockType:'PIN (4 digits)'};
@@ -18,7 +18,7 @@ function emptyMock(){
 }
 
 /* ---------- saving and loading ---------- */
-const PERSIST_S=['txns','staged','budgets','goals','hidCats','needOver','rules','customBanks','notifSet','backups','autoBackup','widgetAmt','paid','pref','security','theme','hide','notifLog','bpw','receipts','fmtRules','bankInfo','smsOn','alias','smsSeen','fx','upd','abFolder','lastVer','_tid'];
+const PERSIST_S=['txns','staged','budgets','goals','hidCats','needOver','rules','customBanks','notifSet','backups','autoBackup','widgetAmt','paid','pref','security','theme','hide','notifLog','bpw','receipts','fmtRules','bankInfo','smsOn','alias','smsSeen','notPay','fx','upd','abFolder','lastVer','_tid'];
 function dataSnapshot(){const s={};PERSIST_S.forEach(k=>{s[k]=S[k]});s.notifLog=(S.notifLog||[]).slice(0,100);return{v:1,accts:ACCTS,people:PEOPLE,bills:BILLS,cats:CATS,incats:INCATS,s}}
 function dataRestore(o){
   if(!o||o.v!==1)throw new Error('Unknown data format');

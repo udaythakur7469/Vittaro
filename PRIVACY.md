@@ -13,3 +13,5 @@ Vittaro is a spending ledger that works on your phone only. It is not a payment 
 **Backups.** Backups are encrypted files that you choose where to save. Vittaro never uploads them.
 
 **Your control.** You can switch off bank-message reading, the closed-app alert sheet, notifications and automatic backups at any time, and erase everything from within the app.
+
+In-app updates: when you open Updates, Vittaro asks GitHub for the list of releases and the changelog, and downloads an update only when you tap download. Nothing about you is sent.

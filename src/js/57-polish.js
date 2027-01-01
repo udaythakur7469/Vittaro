@@ -2,7 +2,7 @@
    Demo mode never calls installPolish(), so the frozen design reference stays the same. */
 const NAV={hist:[],cur:null,going:false};
 const navSnap=()=>({tab:S.tab,nav:(S.nav[S.tab]||[]).slice(),k:S.tab+'/'+(S.nav[S.tab]||[]).map(x=>x.p).join('/')});
-function navReset(){S.tab='home';S.nav={home:[],txns:[],analytics:[],more:[]};S.sheets=[];S.f={q:'',kind:'all',acct:'all',cat:'',sub:'',open:false};S.an.tab='overview';NAV.hist=[];NAV.cur=null}
+function navReset(){closeDialog();S.tab='home';S.nav={home:[],txns:[],analytics:[],more:[]};S.sheets=[];S.f={q:'',kind:'all',acct:'all',cat:'',sub:'',open:false};S.an.tab='overview';NAV.hist=[];NAV.cur=null}
 function goBack(){
   const prev=NAV.hist.pop();
   if(prev){S.tab=prev.tab;if(S.nav[prev.tab])S.nav[prev.tab]=prev.nav.slice()}
@@ -11,6 +11,7 @@ function goBack(){
   NAV.going=true;S.sheets=[];render(true);NAV.going=false;return true}
 /* The Android Back button calls this. false means "nothing left to go back to". */
 function vittaroBack(){
+  if(closeDialog())return true;
   if(S.setup){if(S.setup.step>0&&S.setup.step<6){A.suBack();return true}return false}
   if(S.locked){if(LOCK.phase!=='enter'){A.lockBack();return true}return false}
   if(S.sheets.length){const t=topSheet();if(t.n==='catpick'&&t.p.open){t.p.open=null;renderSheets()}else closeSheet();return true}
@@ -36,6 +37,8 @@ function polishHome(html){
   const d=frag(html),s=snapshot();
   const t=d.querySelector('.hdr .t'),sub=d.querySelector('.hdr .s');
   if(t)t.textContent=greeting(new Date().getHours());
+  /* A budget month that does not start on the 1st is shown by its real dates. */
+  if(sub&&s.budget&&S.pref.startDay>1)sub.textContent=DAYS[D(TODAY).getDay()]+', '+fdate(TODAY)+' · '+fdate(s.P.start)+' – '+fdate(addDays(s.P.start,s.P.days-1))+' budget';
   if(!s.budget){
     if(sub)sub.textContent=DAYS[D(TODAY).getDay()]+', '+fdate(TODAY);
     const hero=d.querySelector('.hero');
@@ -260,7 +263,7 @@ function installPolish(){
         if(n.k==='home/')NAV.hist=[];else if(top&&top.k===n.k)NAV.hist.pop();else NAV.hist.push(NAV.cur)}
       NAV.cur=n}
     return rd(f)};
-  installContacts();installBudgets();
+  installContacts();installBudgets();installExtras();
   A.back=()=>{goBack()};
   window.vittaroBack=vittaroBack;
   watchKeyboard();

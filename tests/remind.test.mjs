@@ -28,7 +28,7 @@ test('the app sends reminders and the widget to Android, and the widget hides th
   const {st,p}=await ready();p.ev('syncNative()');await sleep(50);assert.ok(Array.isArray(st.rem)&&st.rem.length>0);assert.equal(st.widget.amount,'Rs ••••');
   p.ev('S.widgetAmt=true;syncNative()');await sleep(50);assert.ok(/^₹/.test(st.widget.amount)||/\d/.test(st.widget.amount));assert.ok(!/•/.test(st.widget.amount));
   const c=st.remCalls;p.ev('syncNative()');await sleep(30);assert.equal(st.remCalls,c);
-  p.ev('lockApp()');await sleep(50);assert.equal(st.widget.amount,'Rs ••••');
+  p.ev('lockApp()');await sleep(50);assert.ok(!/•/.test(st.widget.amount));
 });
 test('automatic backup: needs a folder, runs when due, keeps two, and says so when the folder fails',async()=>{
   const {st,p}=await ready();p.ev("A.autoB({v:'daily'})");await until(()=>p.ev('S.autoBackup')==='daily');await until(()=>(st.files||[]).length===1);

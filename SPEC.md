@@ -44,7 +44,7 @@ Exactly two requests, at most once a day after unlock: exchange rates (jsDelivr,
 - CSV (with spreadsheet-formula protection) and PDF summaries.
 
 ## 8. Widget
-"Safe to spend today": hidden dots unless the person turns amounts on; reset to dots whenever the app locks. Buttons "+ Expense" and "+ Income" open the app on the Add screen after unlock; nothing is added from the widget.
+"Safe to spend today": hidden dots unless the person turns amounts on; reset to dots when the app locks, unless amounts are switched on. Buttons "+ Expense" and "+ Income" open the app on the Add screen after unlock; nothing is added from the widget.
 
 ## 9. Build and release
 GitHub Actions (`.github/workflows/build.yml`): tests, then a signed release APK on every push to `main` (workflow artifact); a public GitHub Release only for tags beginning with `v`. Signing key and passwords live only in GitHub Secrets. No beta releases: only the finished app is published. Android never installs silently, so updates are tapped by the person.

@@ -436,6 +436,74 @@ public class VittaroNativePlugin extends Plugin {
         call.resolve();
     }
 
+    /** Message shapes the user marked as "not a payment", so they are skipped while the app is closed. */
+    @PluginMethod
+    public void setIgnored(PluginCall call) {
+        java.util.Set<String> out = new java.util.HashSet<>();
+        JSArray sigs = call.getArray("sigs", new JSArray());
+        for (int i = 0; i < sigs.length(); i++) out.add(NotPay.hash(sigs.optString(i)));
+        getContext().getSharedPreferences(SmsReceiver.PREFS, Context.MODE_PRIVATE).edit().putStringSet("not_payment", out).apply();
+        call.resolve();
+    }
+
+    /* ---------- updates ---------- */
+
+    /**
+     * Downloads a release APK from Vittaro's own GitHub releases, checks that it is Vittaro, signed with the same key and newer,
+     * and hands it to Android's installer. Android asks the user to confirm.
+     */
+    @PluginMethod
+    public void installUpdate(PluginCall call) {
+        final String url = call.getString("url", ""), sha = call.getString("sha256", "");
+        if (!url.toLowerCase(java.util.Locale.ROOT).startsWith("https://github.com/udaythakur7469/vittaro/releases/download/")) {
+            call.reject("Link not allowed");
+            return;
+        }
+        final Context c = getContext();
+        if (Build.VERSION.SDK_INT >= 26 && !c.getPackageManager().canRequestPackageInstalls()) {
+            Intent s = new Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + c.getPackageName()));
+            s.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            c.startActivity(s);
+            JSObject o = new JSObject();
+            o.put("needsPermission", true);
+            call.resolve(o);
+            return;
+        }
+        new Thread(() -> {
+            java.io.File apk = new java.io.File(c.getCacheDir(), "vittaro-update.apk");
+            try {
+                java.net.HttpURLConnection h = (java.net.HttpURLConnection) new java.net.URL(url).openConnection();
+                h.setConnectTimeout(15000);
+                h.setReadTimeout(30000);
+                if (h.getResponseCode() != 200) throw new Exception("Download failed");
+                java.security.MessageDigest md = java.security.MessageDigest.getInstance("SHA-256");
+                try (java.io.InputStream in = h.getInputStream(); java.io.OutputStream out = new java.io.FileOutputStream(apk)) {
+                    byte[] buf = new byte[65536];
+                    int n;
+                    while ((n = in.read(buf)) > 0) {
+                        out.write(buf, 0, n);
+                        md.update(buf, 0, n);
+                    }
+                }
+                StringBuilder got = new StringBuilder();
+                for (byte b : md.digest()) got.append(String.format(java.util.Locale.ROOT, "%02x", b & 0xff));
+                if (!sha.isEmpty() && !sha.equalsIgnoreCase(got.toString())) throw new Exception("The file did not match its checksum");
+                // Android refuses an update signed with a different key or older than the installed app.
+                android.content.pm.PackageInfo next = c.getPackageManager().getPackageArchiveInfo(apk.getPath(), 0);
+                if (next == null || !c.getPackageName().equals(next.packageName)) throw new Exception("That file is not Vittaro");
+                Uri file = androidx.core.content.FileProvider.getUriForFile(c, c.getPackageName() + ".fileprovider", apk);
+                Intent i = new Intent(Intent.ACTION_VIEW);
+                i.setDataAndType(file, "application/vnd.android.package-archive");
+                i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+                c.startActivity(i);
+                call.resolve(new JSObject());
+            } catch (Exception e) {
+                apk.delete();
+                call.reject(e.getMessage() == null ? "Could not download the update" : e.getMessage());
+            }
+        }).start();
+    }
+
     /* ---------- bank messages ---------- */
 
     private SharedPreferences prefs() {

@@ -42,5 +42,7 @@ function syncSoon(){clearTimeout(REM.timer);REM.timer=setTimeout(syncNative,2500
 function installRemind(){
   installAlertMirror();
   const r=render;render=function(f){const x=r(f);syncSoon();return x};
-  const lk=lockApp;lockApp=function(){lk();if(Native.p)Native.p.setWidget({title:'Safe to spend today',amount:'Rs ••••',sub:'Tap to open after unlock'}).catch(()=>{});REM.wsig=''};
+  /* Locking masks the widget only while "Show amounts on widget" is off. */
+  const lk=lockApp;lockApp=function(){const w=S.widgetAmt&&APP.session?widgetState():{title:'Safe to spend today',amount:'Rs ••••',sub:'Tap to open after unlock'};lk();if(Native.p)Native.p.setWidget(w).catch(()=>{});REM.wsig=''};
+  const wt=A.widgetT;A.widgetT=d=>{wt(d);syncNative()};
   setInterval(syncNative,3600000)}

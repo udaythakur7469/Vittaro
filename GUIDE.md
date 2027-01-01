@@ -27,7 +27,7 @@ This is **Sitting 8** (version 0.8.0). Each sitting ends with something that run
 **Written in Sittings 3 and 4 but never compiled or run on a phone:**
 
 - Reminders: daily nudge, bills due soon, weekly and monthly summary ready, backup reminder. The app works out what and when; Android fires them. Texts are generic (no bill names, no amounts) unless you switch on "Show amounts on lock screen". Quiet hours are respected. Android may deliver them a few minutes late; they are re-armed after the phone restarts.
-- Home-screen widget: "Safe to spend today". Shows hidden dots until you switch on "Show amounts on widget". It is set back to hidden dots whenever Vittaro locks. Long-press the home screen, choose Widgets, find Vittaro.
+- Home-screen widget: "Safe to spend today". Shows hidden dots until you switch on "Show amounts on widget". With the switch off it shows dots; with it on, the amount stays visible even while Vittaro is locked. Long-press the home screen, choose Widgets, find Vittaro.
 - Automatic backup to a folder you choose (system folder picker). **Honest limit:** Android does not reliably run an app at 03:00 while it is closed, so the backup is made the next time you open and unlock Vittaro after it falls due (daily or weekly). Only the newest two backup files are kept. A backup is also made before the first run of a new version. Manual backups go to the same folder, and only the newest two backup files are kept there.
 - The behaviour of all of this is tested with a stand-in for the Android plugin. The Java itself is not compiled or run by me. Expect the first GitHub build to possibly show a Gradle or Java error; send me the red text.
 
@@ -282,7 +282,7 @@ If a bank message does not show up or is read wrongly, send me the message with 
 **New in Sitting 3**
 17. Protection mode: switch Strong to Easy, choose a backup password, save the safety backup file. Close and reopen: PIN works. Switch back to Strong: a new recovery key is shown; write it down. Check Backup and restore still works in both modes.
 18. Notifications: allow notifications. Set the daily nudge time to two minutes from now (Preferences) and close the app. A "Anything to add from today?" notification should arrive within a few minutes. It must not show amounts on the lock screen.
-19. Widget: add the Vittaro widget. It shows dots. Switch on "Show amounts on widget" in the widget page, unlock the app, wait a few seconds: it shows the amount. Lock the app: it goes back to dots.
+19. Widget: add the Vittaro widget. It shows dots. Switch on "Show amounts on widget" in the widget page, unlock the app, wait a few seconds: it shows the amount. Lock the app: the amount stays. Switch it off: dots.
 20. Automatic backup: Backup and restore > Daily, choose a folder in Documents. A `Vittaro-auto-....vittaro` file should appear in it within a few seconds.
 21. About page: the APK SHA-256 and certificate SHA-256 are real (not the sample ones). Write them down after each build so you can compare.
 22. PDF: open a weekly summary and tap Export PDF, save it, open it in a PDF viewer.
