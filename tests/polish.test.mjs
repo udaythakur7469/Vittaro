@@ -97,3 +97,7 @@ test('the widget keeps its amounts through a lock only when switched on',async()
   p.ev("unlock();S.widgetAmt=false;lockApp()");assert.match(seen.at(-1),/•/)});
 test('the budget stepper shows the exact amount',async()=>{const p=await app();p.ev("S.budgets.total=1000000;A.tab({t:'more'});goMore('budgets')");
   for(const want of ['₹12,500','₹15,000','₹17,500']){p.$('#view .stp [data-d="1"]').click();assert.equal(p.$('#view .stp b').textContent,want)}});
+test('a contact can be deleted; past entries keep the name and it can be added again',async()=>{const p=await app();addSpend(p);p.ev("S.txns[0].merchant='Haha';PEOPLE.Haha={c:1,g:'family'};S.alias.HAHA='Haha';A.whoGroup({g:'family',from:'add'});A.cEdit({n:'Haha'})");
+  p.ev('A.cDel()');assert.ok(p.ev("!!PEOPLE.Haha"));p.ev('A.cDel()');assert.equal(p.ev("!!PEOPLE.Haha"),false);assert.equal(p.$$('#sheets .crow').length,0);
+  assert.equal(p.ev('S.txns[0].merchant'),'Haha');assert.equal(p.ev('Object.keys(S.alias).length'),0);
+  p.ev("A.cAdd();IN.cn('Haha');A.cNewSave()");assert.ok(p.ev("contacts().some(c=>c.n==='Haha')"));assert.deepEqual(p.errors,[])});

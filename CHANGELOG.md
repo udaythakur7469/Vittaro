@@ -2,6 +2,9 @@
 
 Vittaro has not had a public release yet. These are the build sittings so far; the first public release will be 1.0.0, after real-phone testing.
 
+## 0.9.2
+- Delete a family member, friend, merchant or other contact. Past entries keep the name.
+
 ## 0.9.1
 - In-app updates: see what changed, download and install from About.
 - Mark a bank message as "not a payment" so it is not flagged again.

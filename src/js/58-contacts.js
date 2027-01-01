@@ -11,10 +11,10 @@ function contacts(){
   const get=(n,g)=>{let x=m.get(n);if(!x)m.set(n,x={n,g,c:(PEOPLE[n]||{c:n.length%12}).c,used:0,amt:0,last:''});return x};
   Object.keys(PEOPLE).forEach(n=>get(n,PEOPLE[n].g||'other'));
   S.txns.forEach(t=>{const n=nameOf(t);if(!n)return;const x=get(n,t.person?'other':'merchant');x.used++;x.amt+=t.amt;const at=t.date+' '+t.time;if(at>x.last)x.last=at});
-  return [...m.values()]}
+  return [...m.values()].filter(x=>!S.gone.includes(x.n))}
 function sortContacts(l,by){const az=(a,b)=>a.n.localeCompare(b.n);
   return l.sort(by==='az'?az:by==='za'?(a,b)=>az(b,a):by==='used'?(a,b)=>b.used-a.used||az(a,b):by==='amount'?(a,b)=>b.amt-a.amt||az(a,b):(a,b)=>b.last.localeCompare(a.last)||az(a,b))}
-function saveContact(n,g){PEOPLE[n]=Object.assign({c:Math.floor(Math.random()*12)},PEOPLE[n],g?{g}:{})}
+function saveContact(n,g){S.gone=S.gone.filter(x=>x!==n);PEOPLE[n]=Object.assign({c:Math.floor(Math.random()*12)},PEOPLE[n],g?{g}:{})}
 
 function pickContact(n,p){
   if(p.from==='review'){const r=S.review,st=r&&S.staged.find(x=>x.id===r.id);r.person=n;r.merchant=n;if(st&&st.merchant)S.alias[aliasKey(st.merchant)]=n}
@@ -43,12 +43,16 @@ function installContactSheets(){
   A.cNewSave=()=>{const p=topSheet().p;let n=(p.name||'').trim();if(!n){toast('Type a name','alert');return}
     n=contacts().map(c=>c.name||c.n).find(x=>x.toLowerCase()===n.toLowerCase())||n;saveContact(n,p.g);pickContact(n,p)};
   A.cEdit=d=>openSheet('contactEdit',{n:d.n,g:(contacts().find(c=>c.n===d.n)||{}).g||'other',name:d.n});
-  SH.contactEdit=p=>({title:'Edit contact',body:`<label class="field">${ic('user')}<input id="cn" data-in="cn" value="${esc(p.name)}" maxlength="40" autocomplete="off"></label><span class="flab">Group</span><div class="who">${GROUPS.map(([g,l])=>`<button class="chip ${p.g===g?'on':''}" data-a="cGroup" data-g="${g}">${l}</button>`).join('')}</div>`,foot:`<button class="btn pri" data-a="cSave">Save</button>`});
+  SH.contactEdit=p=>({title:'Edit contact',body:`<label class="field">${ic('user')}<input id="cn" data-in="cn" value="${esc(p.name)}" maxlength="40" autocomplete="off"></label><span class="flab">Group</span><div class="who">${GROUPS.map(([g,l])=>`<button class="chip ${p.g===g?'on':''}" data-a="cGroup" data-g="${g}">${l}</button>`).join('')}</div>`,foot:`<div class="btns"><button class="btn" data-a="cDel" style="color:var(--exp)">${ic('trash')}${p.sure?'Tap again to delete':'Delete'}</button><button class="btn pri" data-a="cSave">Save</button></div>`});
+  A.cDel=()=>{const p=topSheet().p;if(!p.sure){p.sure=true;renderSheets();return}
+    const n=p.n;delete PEOPLE[n];if(!S.gone.includes(n))S.gone.push(n);Object.keys(S.alias).forEach(k=>{if(S.alias[k]===n)delete S.alias[k]});
+    if(S.review&&S.review.person===n)S.review.person='';if(S.add){if(S.add.person===n)S.add.person='';if(S.add.who===n)S.add.who=''}
+    closeSheet();render();toast('Contact deleted')};
   IN.cn=v=>{topSheet().p.name=v};
   A.cGroup=d=>{topSheet().p.g=d.g;renderSheets()};
   A.cSave=()=>{const p=topSheet().p,n=(p.name||'').trim();if(!n){toast('Type a name','alert');return}
     if(n!==p.n&&contacts().some(c=>c.n===n)){toast('That name is already used','alert');return}
-    PEOPLE[n]=Object.assign({c:n.length%12},PEOPLE[p.n],{g:p.g});
+    S.gone=S.gone.filter(x=>x!==n);PEOPLE[n]=Object.assign({c:n.length%12},PEOPLE[p.n],{g:p.g});
     if(n!==p.n){delete PEOPLE[p.n];S.txns.forEach(t=>{if(t.person===p.n)t.person=n;if(t.merchant===p.n)t.merchant=n});Object.keys(S.alias).forEach(k=>{if(S.alias[k]===p.n)S.alias[k]=n});
       if(S.review){if(S.review.person===p.n)S.review.person=n;if(S.review.merchant===p.n)S.review.merchant=n}if(S.add){if(S.add.person===p.n)S.add.person=n;if(S.add.who===p.n)S.add.who=n}}
     closeSheet();render()};
