@@ -101,3 +101,8 @@ test('a contact can be deleted; past entries keep the name and it can be added a
   p.ev('A.cDel()');assert.ok(p.ev("!!PEOPLE.Haha"));p.ev('A.cDel()');assert.equal(p.ev("!!PEOPLE.Haha"),false);assert.equal(p.$$('#sheets .crow').length,0);
   assert.equal(p.ev('S.txns[0].merchant'),'Haha');assert.equal(p.ev('Object.keys(S.alias).length'),0);
   p.ev("A.cAdd();IN.cn('Haha');A.cNewSave()");assert.ok(p.ev("contacts().some(c=>c.n==='Haha')"));assert.deepEqual(p.errors,[])});
+test('the calendar steps between months and the graphs share their edges',async()=>{const p=await app();addSpend(p);p.ev("A.tab({t:'analytics'});A.antab({k:'overview'})");
+  const label=()=>p.$('#view .calnav b').textContent,now=p.ev('periodAt(0).label');assert.equal(label(),now);
+  p.$('#view .calnav [data-d="1"]').click();assert.equal(label(),p.ev('periodAt(1).label'));assert.equal(p.$$('#view .heat button').length,p.ev('periodAt(1).days'));assert.equal(p.$$('#view .heat button.ns').length,0);
+  p.$('#view .calnav [data-d="-1"]').click();p.$('#view .calnav [data-d="-1"]').click();assert.equal(label(),p.ev('periodAt(-1).label'));
+  p.ev("A.tab({t:'home'});A.tab({t:'analytics'})");assert.equal(label(),now);assert.deepEqual(p.errors,[])});

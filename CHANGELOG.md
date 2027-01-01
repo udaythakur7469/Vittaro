@@ -2,6 +2,11 @@
 
 Vittaro has not had a public release yet. These are the build sittings so far; the first public release will be 1.0.0, after real-phone testing.
 
+## 0.9.3
+- Arrows on the spending calendar to see earlier and later months.
+- Forecast and daily spending graphs line up. Fixed the small square for a spent day in the two-week grid.
+- Max savings: see saved and expected savings, beat your past months, and what each spend changes. Turn it on under Goals.
+
 ## 0.9.2
 - Delete a family member, friend, merchant or other contact. Past entries keep the name.
 

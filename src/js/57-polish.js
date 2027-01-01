@@ -2,7 +2,7 @@
    Demo mode never calls installPolish(), so the frozen design reference stays the same. */
 const NAV={hist:[],cur:null,going:false};
 const navSnap=()=>({tab:S.tab,nav:(S.nav[S.tab]||[]).slice(),k:S.tab+'/'+(S.nav[S.tab]||[]).map(x=>x.p).join('/')});
-function navReset(){closeDialog();S.tab='home';S.nav={home:[],txns:[],analytics:[],more:[]};S.sheets=[];S.f={q:'',kind:'all',acct:'all',cat:'',sub:'',open:false};S.an.tab='overview';NAV.hist=[];NAV.cur=null}
+function navReset(){closeDialog();CAL.k=0;S.tab='home';S.nav={home:[],txns:[],analytics:[],more:[]};S.sheets=[];S.f={q:'',kind:'all',acct:'all',cat:'',sub:'',open:false};S.an.tab='overview';NAV.hist=[];NAV.cur=null}
 function goBack(){
   const prev=NAV.hist.pop();
   if(prev){S.tab=prev.tab;if(S.nav[prev.tab])S.nav[prev.tab]=prev.nav.slice()}
@@ -263,7 +263,7 @@ function installPolish(){
         if(n.k==='home/')NAV.hist=[];else if(top&&top.k===n.k)NAV.hist.pop();else NAV.hist.push(NAV.cur)}
       NAV.cur=n}
     return rd(f)};
-  installContacts();installBudgets();installExtras();
+  installContacts();installBudgets();installExtras();installMaxSave();installCalendar();
   A.back=()=>{goBack()};
   window.vittaroBack=vittaroBack;
   watchKeyboard();

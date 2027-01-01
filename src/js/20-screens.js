@@ -67,12 +67,12 @@ function spark(arr,w,h,color){if(arr.length<2)return '';const mx=Math.max(...arr
 function cmh(v){return S.hide?'•••':cm(v)}
 function chartTiles(a,two){return `<div class="ctiles ${two?'two':''}">${a.map(x=>`<div class="ctile"><small>${x[0]}</small><b style="${x[2]?'color:'+x[2]:''}">${x[1]}</b>${x[3]?`<em>${x[3]}</em>`:''}</div>`).join('')}</div>`}
 function chartLegend(a){return `<div class="clg">${a.map(x=>`<span><i class="${x[1]||''}" style="${x[1]?'border-top-color:':'background:'}${x[0]}"></i>${x[2]}</span>`).join('')}</div>`}
-function dailyBars(s){const P=s.P,W=340,H=206,padL=3,padR=3,base=H-34,top=28,n=P.days,bw=(W-padL-padR)/n,bud=S.budgets.total/P.days;
+function dailyBars(s){const P=s.P,W=340,H=206,padL=IS_DEMO?3:8,padR=IS_DEMO?3:8,base=H-34,top=28,n=P.days,bw=(W-padL-padR)/n,bud=S.budgets.total/P.days;
   const vals=[];for(let i=0;i<n;i++)vals.push(s.dm[addDays(P.start,i)]||0);const mx=Math.max(...vals,bud*1.3);
   let bars='';vals.forEach((v,i)=>{const d=addDays(P.start,i),fut=d>TODAY,h=Math.max(fut?0:3,v/mx*(base-top)),x=padL+i*bw;const col=d===TODAY?'var(--tx)':v>bud?'var(--exp)':'var(--acc)';
     bars+=fut?`<rect x="${x+1}" y="${base-4}" width="${Math.max(2,bw-2)}" height="4" rx="2" fill="var(--card2)"/>`:`<rect class="vb" style="animation-delay:${i*14}ms" x="${x+1}" y="${base-h}" width="${Math.max(2,bw-2)}" height="${h}" rx="${Math.min(3,bw/2)}" fill="${col}" opacity="${v?1:.3}"/>`});
   const ly=base-bud/mx*(base-top);let ticks='';[0,7,14,21,28].forEach(i=>{if(i<n){const x=padL+i*bw+bw/2;ticks+=`<text x="${i===0?padL:x}" y="${H-10}" text-anchor="${i===0?'start':'middle'}" font-size="12.5" font-weight="600" fill="var(--tx2)">${i===0?fdate(P.start):D(addDays(P.start,i)).getDate()}</text>`}});
-  return `<svg width="100%" viewBox="0 0 ${W} ${H}"><line x1="0" x2="${W}" y1="${base+.5}" y2="${base+.5}" stroke="var(--line)"/><line x1="0" x2="${W}" y1="${ly}" y2="${ly}" stroke="var(--info)" stroke-dasharray="5 4" stroke-width="1.6"/><text x="${W-2}" y="${ly-7}" text-anchor="end" font-size="12.5" font-weight="700" fill="var(--info)">Daily budget ${cmh(bud)}</text>${bars}${ticks}</svg>`}
+  const x1=IS_DEMO?0:padL,x2=IS_DEMO?W:W-padR;return `<svg width="100%" viewBox="0 0 ${W} ${H}"><line x1="${x1}" x2="${x2}" y1="${base+.5}" y2="${base+.5}" stroke="var(--line)"/><line x1="${x1}" x2="${x2}" y1="${ly}" y2="${ly}" stroke="var(--info)" stroke-dasharray="5 4" stroke-width="1.6"/><text x="${IS_DEMO?W-2:x2}" y="${ly-7}" text-anchor="end" font-size="12.5" font-weight="700" fill="var(--info)">Daily budget ${cmh(bud)}</text>${bars}${ticks}</svg>`}
 function monthBars(){const ps=[3,2,1,0].map(k=>periodAt(k)),W=340,H=236,base=H-38,top=30;
   const data=ps.map(p=>{const l=inR(p);return{p,inc:incomeSum(l),exp:spendNet(l)}});const mx=Math.max(1,...data.map(d=>Math.max(d.inc,d.exp)));
   const gw=W/4,bw=27;let o=`<line x1="0" x2="${W}" y1="${base+.5}" y2="${base+.5}" stroke="var(--line)"/>`;
@@ -81,17 +81,17 @@ function monthBars(){const ps=[3,2,1,0].map(k=>periodAt(k)),W=340,H=236,base=H-3
     o+=`<text x="${cx-bw/2-2}" y="${base-hi-7}" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--tx)">${cmh(d.inc)}</text><text x="${cx+bw/2+2}" y="${base-he-7}" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--tx)">${cmh(d.exp)}</text>`;
     o+=`<text x="${cx}" y="${H-10}" text-anchor="middle" font-size="13.5" font-weight="${cur?750:600}" fill="${cur?'var(--tx)':'var(--tx2)'}">${d.p.short}${cur?' (so far)':''}</text>`});
   return `<svg width="100%" viewBox="0 0 ${W} ${H}">${o}</svg>`}
-function forecastChart(s){const P=s.P,W=340,H=226,l=46,r=12,t=26,b=32,w=W-l-r,h=H-t-b;
+function forecastChart(s){const P=s.P,W=340,H=226,l=IS_DEMO?46:8,r=IS_DEMO?12:8,t=26,b=32,w=W-l-r,h=H-t-b;
   const cur=cumArr(P,TODAY),prev=cumArr(periodAt(1)),budget=S.budgets.total,mx=Math.max(budget,s.proj,...prev,cur[cur.length-1])*1.08;
   const X=i=>l+i/(P.days-1)*w,Y=v=>t+h-v/mx*h;
   const path=a=>'M'+a.map((v,i)=>X(i).toFixed(1)+' '+Y(v).toFixed(1)).join('L');
   const li=cur.length-1,fc=`M${X(li).toFixed(1)} ${Y(cur[li]).toFixed(1)}L${X(P.days-1).toFixed(1)} ${Y(s.proj).toFixed(1)}`;
-  const steps=[1e6,2e6,2.5e6,5e6,1e7,2e7],step=steps.find(x=>mx/x<=4)||2e7;let grid='';for(let v=0;v<=mx;v+=step)grid+=`<line x1="${l}" x2="${W-r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)" opacity="${v?.7:1}"/><text x="${l-8}" y="${Y(v)+4.5}" text-anchor="end" font-size="12" fill="var(--tx3)">${v?cmh(v):'0'}</text>`;
+  const steps=[1e6,2e6,2.5e6,5e6,1e7,2e7],step=steps.find(x=>mx/x<=4)||2e7;let grid='';for(let v=0;v<=mx;v+=step)grid+=`<line x1="${l}" x2="${W-r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)" opacity="${v?.7:1}"/>${IS_DEMO?`<text x="${l-8}" y="${Y(v)+4.5}" text-anchor="end" font-size="12" fill="var(--tx3)">${v?cmh(v):'0'}</text>`:v&&Math.abs(Y(v)-Y(budget))>14?`<text x="${l}" y="${Y(v)-4}" font-size="12" fill="var(--tx3)">${cmh(v)}</text>`:''}`;
   const mid=Math.round((P.days-1)/2);
-  return `<svg width="100%" viewBox="0 0 ${W} ${H}">${grid}<line x1="${l}" x2="${W-r}" y1="${Y(budget)}" y2="${Y(budget)}" stroke="var(--info)" stroke-dasharray="6 4" stroke-width="1.8"/><text x="${l+4}" y="${Y(budget)-7}" font-size="12.5" font-weight="700" fill="var(--info)">Budget ${cmh(budget)}</text>
+  return `<svg width="100%" viewBox="0 0 ${W} ${H}">${grid}<line x1="${l}" x2="${W-r}" y1="${Y(budget)}" y2="${Y(budget)}" stroke="var(--info)" stroke-dasharray="6 4" stroke-width="1.8"/><text x="${IS_DEMO?l+4:W-r}" y="${Y(budget)-7}"${IS_DEMO?'':' text-anchor="end"'} font-size="12.5" font-weight="700" fill="var(--info)">Budget ${cmh(budget)}</text>
   <path d="${path(prev)}" fill="none" stroke="var(--tx3)" stroke-width="2" opacity=".75"/><path class="draw" pathLength="1" d="${path(cur)}" fill="none" stroke="var(--acc)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><path d="${fc}" fill="none" stroke="var(--acc)" stroke-width="2.6" stroke-dasharray="2 6" stroke-linecap="round"/>
   <line x1="${X(li)}" x2="${X(li)}" y1="${Y(cur[li])}" y2="${t+h}" stroke="var(--tx3)" stroke-dasharray="2 4" opacity=".6"/><circle cx="${X(li)}" cy="${Y(cur[li])}" r="5.5" fill="var(--acc)" stroke="var(--bg)" stroke-width="2.4"/><circle cx="${X(P.days-1)}" cy="${Y(s.proj)}" r="5" fill="var(--bg)" stroke="var(--acc)" stroke-width="2.4"/>
-  <text x="${X(li)}" y="${Y(cur[li])-12}" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--tx)">Today</text>
+  <text x="${X(li)}" y="${Y(cur[li])-12}" text-anchor="${IS_DEMO?'middle':X(li)<30?'start':X(li)>W-30?'end':'middle'}" font-size="12.5" font-weight="700" fill="var(--tx)">Today</text>
   <text x="${l}" y="${H-8}" font-size="12.5" font-weight="600" fill="var(--tx2)">${fdate(P.start)}</text><text x="${X(mid)}" y="${H-8}" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--tx2)">${fdate(addDays(P.start,mid))}</text><text x="${W-r}" y="${H-8}" text-anchor="end" font-size="12.5" font-weight="600" fill="var(--tx2)">${fdate(P.end)}</text></svg>`}
 function heatmap(s){const P=s.P,vals=Object.values(s.dm),mx=Math.max(...vals,1),off=(D(P.start).getDay()+6)%7;let h=['M','T','W','T','F','S','S'].map(x=>`<div class="h">${x}</div>`).join('');
   for(let i=0;i<off;i++)h+='<div style="background:none"></div>';
