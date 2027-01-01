@@ -2,6 +2,15 @@
 
 Vittaro has not had a public release yet. These are the build sittings so far; the first public release will be 1.0.0, after real-phone testing.
 
+## 0.9.4
+- No flash of the last page with instant auto-lock, and one matching screen at launch.
+- Screen recording follows your "Hide app in recent apps" switch, including the lock screen.
+- Anything you were typing is still there after leaving the app.
+- Add your own currency. Budgets change only when you press Save.
+- Daily update check around 5 am with a notification, and smoother update screens.
+- Bank notifications only for messages where money really moved.
+- The repeating tip is removed. Every day without spending is outlined.
+
 ## 0.9.3
 - Arrows on the spending calendar to see earlier and later months.
 - Forecast and daily spending graphs line up. Fixed the small square for a spent day in the two-week grid.

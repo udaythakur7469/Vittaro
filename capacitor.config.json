@@ -2,6 +2,6 @@
   "appId": "io.github.udaythakur7469.vittaro",
   "appName": "Vittaro",
   "webDir": "www",
-  "android": { "allowMixedContent": false },
+  "android": { "allowMixedContent": false, "backgroundColor": "#08171E" },
   "server": { "androidScheme": "https" }
 }

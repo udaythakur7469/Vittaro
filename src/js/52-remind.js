@@ -29,7 +29,7 @@ function buildReminders(nowMs,days){
 /* In-app alerts are also posted as a phone notification when Vittaro is open but in the background. */
 function installAlertMirror(){
   const n0=notify;notify=function(o){n0(o);
-    try{if(!document.hidden||!Native.p||!Native.p.notifyNow)return;const ok={budget:'budget',unusual:'unusual',goal:'goal',udhar:'udhar',update:'update',sms:'sms'}[o.k];if(!ok||!S.notifSet[ok])return;
+    try{if(!document.hidden||!Native.p||!Native.p.notifyNow)return;if(o.k==='sms'&&!o.fresh)return;const ok={budget:'budget',unusual:'unusual',goal:'goal',udhar:'udhar',sms:'sms'}[o.k];if(!ok||!S.notifSet[ok])return;
       const g={budget:['Budget alert','Open Vittaro to see which budget.'],unusual:['Unusual spending','Open Vittaro to take a look.'],goal:['Goal milestone','Open Vittaro to celebrate.'],udhar:['Lent & borrowed reminder','Open Vittaro to see who.'],update:['Vittaro update available','Open Vittaro for details.'],sms:['Bank message to review','Open Vittaro to review it.']}[ok];
       Native.p.notifyNow({id:remHash(ok+Date.now()),title:S.notifSet.lockAmt?o.t:g[0],body:S.notifSet.lockAmt?o.b:g[1]}).catch(()=>{})}catch(e){}}}
 function widgetState(){const s=snapshot();return S.widgetAmt?{title:'Safe to spend today',amount:mt(s.sts),sub:s.daysLeft+' days left this month'}:{title:'Safe to spend today',amount:'Rs ••••',sub:'Tap to open after unlock'}}

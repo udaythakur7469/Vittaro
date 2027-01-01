@@ -24,7 +24,7 @@ test('a brand new user sees every card and section',async()=>{const p=await app(
   assert.ok(!bad.test(p.$('#view').innerHTML));
   const want={overview:['Spending calendar','report card','Spending forecast','Daily spending','Needs vs wants','streak'],cats:['No spending yet'],habits:['Which days','When you spend','Leak finder','Subscription finder','Habits spotted'],trends:['Income and spending'],reports:['Weekly summary']};
   for(const [k,w] of Object.entries(want)){p.ev(`A.tab({t:'analytics'});A.antab({k:'${k}'})`);for(const x of w)assert.ok(text(p).includes(x),k+' '+x);assert.ok(!bad.test(p.$('#view').innerHTML),k)}
-  p.ev("A.tab({t:'analytics'});A.antab({k:'overview'})");assert.equal(p.$$('#view .heat button.ns').length,0);
+  p.ev("A.tab({t:'analytics'});A.antab({k:'overview'})");assert.equal(p.$$('#view .heat button.ns').length,p.ev('snapshot().elapsed'));
   p.ev("A.tab({t:'txns'})");assert.match(text(p),/No entries yet/);assert.ok(p.$('#q'));assert.deepEqual(p.errors,[])});
 test('filters drawer narrows Activity and clears again',async()=>{const p=await app();addSpend(p);p.ev("A.tab({t:'txns'});A.toggleF()");
   p.ev("A.fdraft({k:'cat',v:'food'});A.fapply()");assert.match(text(p),/0 of 1/);p.ev('A.toggleF();A.fclear()');assert.match(text(p),/1 of 1/);assert.deepEqual(p.errors,[])});
@@ -74,9 +74,9 @@ test('a bank-message notification lives exactly as long as there is something to
   p.ev("startReview('a');S.sheets=[];renderSheets()");assert.equal(sms(),'2 bank messages to review');
   p.ev("startReview('a');A.rvDismiss()");assert.equal(sms(),'1 bank message to review');p.ev("startReview('b');A.rvDismiss()");assert.equal(sms(),'');assert.deepEqual(p.errors,[])});
 test('budgets take a typed amount and a new category; new contacts use a form',async()=>{const p=await app();
-  p.ev("A.tab({t:'more'});goMore('budgets')");p.$('#view [data-s="amount"]').click();p.$('#amt').value='12,750';p.ev('A.amountSave()');assert.equal(p.ev('S.budgets.total'),1275000);
-  p.ev('A.totalBudget({d:-1})');assert.equal(p.ev('S.budgets.total'),1025000);
-  p.$('#view [data-s="budgetCat"]').click();p.$('#bn').value='Eggs';p.$('#amt').value='600';p.ev('A.budgetCatSave()');
+  p.ev("A.tab({t:'more'});goMore('budgets')");p.$('#view [data-s="amount"]').click();p.$('#amt').value='12,750';p.ev('A.amountSave();A.budgetSave()');assert.equal(p.ev('S.budgets.total'),1275000);
+  p.ev('A.totalBudget({d:-1});A.budgetSave()');assert.equal(p.ev('S.budgets.total'),1025000);
+  p.$('#view [data-s="budgetCat"]').click();p.$('#bn').value='Eggs';p.$('#amt').value='600';p.ev('A.budgetCatSave();A.budgetSave()');
   assert.equal(p.ev("S.budgets.cats[CATS.find(c=>c.name==='Eggs').id]"),60000);
   p.ev("A.tab({t:'add'});A.whoGroup({g:'family',from:'add'});A.cAdd()");assert.equal(p.ev('topSheet().n'),'contactNew');assert.equal(p.ev('vittaroBack()'),true);assert.equal(p.ev('topSheet().n'),'contacts');
   p.ev("A.cAdd();IN.cn('Asha');A.cNewSave()");assert.equal(p.ev('S.add.who'),'Asha');assert.equal(p.ev("PEOPLE.Asha.g"),'family');assert.equal(p.ev('S.sheets.length'),0);assert.deepEqual(p.errors,[])});
@@ -103,6 +103,24 @@ test('a contact can be deleted; past entries keep the name and it can be added a
   p.ev("A.cAdd();IN.cn('Haha');A.cNewSave()");assert.ok(p.ev("contacts().some(c=>c.n==='Haha')"));assert.deepEqual(p.errors,[])});
 test('the calendar steps between months and the graphs share their edges',async()=>{const p=await app();addSpend(p);p.ev("A.tab({t:'analytics'});A.antab({k:'overview'})");
   const label=()=>p.$('#view .calnav b').textContent,now=p.ev('periodAt(0).label');assert.equal(label(),now);
-  p.$('#view .calnav [data-d="1"]').click();assert.equal(label(),p.ev('periodAt(1).label'));assert.equal(p.$$('#view .heat button').length,p.ev('periodAt(1).days'));assert.equal(p.$$('#view .heat button.ns').length,0);
+  p.$('#view .calnav [data-d="1"]').click();assert.equal(label(),p.ev('periodAt(1).label'));assert.equal(p.$$('#view .heat button').length,p.ev('periodAt(1).days'));assert.equal(p.$$('#view .heat button.ns').length,p.ev('periodAt(1).days'));
   p.$('#view .calnav [data-d="-1"]').click();p.$('#view .calnav [data-d="-1"]').click();assert.equal(label(),p.ev('periodAt(-1).label'));
   p.ev("A.tab({t:'home'});A.tab({t:'analytics'})");assert.equal(label(),now);assert.deepEqual(p.errors,[])});
+test('budget changes wait for Save and are dropped when you leave',async()=>{const p=await app();p.ev("S.budgets.total=1000000;A.tab({t:'more'});goMore('budgets')");
+  p.$('#view .stp [data-d="1"]').click();assert.equal(p.$('#view .stp b').textContent,'₹12,500');assert.equal(p.ev('S.budgets.total'),1000000);
+  p.ev("A.tab({t:'home'});A.tab({t:'more'});goMore('budgets')");assert.equal(p.$('#view .stp b').textContent,'₹10,000');
+  p.$('#view .stp [data-d="1"]').click();p.$('#view [data-a="budgetSave"]').click();assert.equal(p.ev('S.budgets.total'),1250000);assert.deepEqual(p.errors,[])});
+test('what you were typing is still there after a lock, but secrets are not kept',async()=>{const p=await app();addSpend(p);
+  p.ev("A.tab({t:'add'});for(const k of '250')A.key({k})");p.$('#note').value='lunch with team';p.$('#note').dispatchEvent(new p.w.Event('input',{bubbles:true}));
+  p.ev('lockApp();unlock()');assert.equal(p.ev('S.tab'),'add');assert.equal(p.ev('S.add.expr'),'250');assert.equal(p.$('#note').value,'lunch with team');
+  p.ev("A.tab({t:'home'});openSheet('contactNew',{g:'friend',name:'',from:'add'})");p.$('#cn').value='Half typed';p.$('#cn').dispatchEvent(new p.w.Event('input',{bubbles:true}));
+  p.ev('lockApp()');assert.equal(p.ev('S.sheets.length'),0);p.ev('unlock()');assert.equal(p.ev('topSheet().n'),'contactNew');assert.equal(p.$('#cn').value,'Half typed');
+  p.ev("S.sheets=[];renderSheets();A.tab({t:'home'});lockApp();unlock()");assert.equal(p.ev('navSnap().k'),'home/');
+  p.ev("openSheet('auth',{})");p.ev('captureDraft()');assert.equal(p.ev('S.ui'),null);assert.deepEqual(p.errors,[])});
+test('a new currency can be added and used',async()=>{const p=await app();p.ev("A.tab({t:'more'});goMore('prefs')");assert.ok(p.$('#view .curgrid [data-s="curNew"]'));
+  p.ev("openSheet('curNew')");p.$('#cur_code').value='chf';p.$('#cur_sym').value='Fr';p.$('#cur_rate').value='95.5';p.ev('A.curSave()');
+  assert.equal(p.ev('CUR.CHF.r'),95.5);assert.equal(p.ev('S.curs.CHF.s'),'Fr');assert.match(p.$('#view .curgrid').textContent,/CHF/);assert.deepEqual(p.errors,[])});
+test('offers and requests are not payments; there is no repeating tip or update switch',async()=>{const p=await app();
+  for(const t of ['Rs.5,000 credited limit offer on your card. Apply now','123456 is your OTP for Rs 500','A merchant has requested Rs 40','Rs 100 will be debited tomorrow'])assert.equal(p.ev(`isPayment(${JSON.stringify(t)})`),false,t);
+  assert.equal(p.ev("isPayment('Rs.486.00 debited from HDFC Bank A/c XX5521. Avl limit Rs 9,000')"),true);
+  p.ev("A.tab({t:'more'});goMore('notifs')");assert.equal(p.$$('#view [data-k="update"]').length,0)});

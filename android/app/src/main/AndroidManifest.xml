@@ -36,6 +36,7 @@
         </receiver>
 
         <receiver android:name=".Reminders$ReminderReceiver" android:exported="false" />
+        <receiver android:name=".UpdateCheck" android:exported="false" />
 
         <receiver android:name=".Reminders$BootReceiver" android:exported="true">
             <intent-filter>

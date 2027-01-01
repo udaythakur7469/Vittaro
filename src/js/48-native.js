@@ -56,6 +56,7 @@ function installNative(){
   async function quickAction(){
     try{if(Native.p&&Native.p.takeLaunchAction){const r=await Native.p.takeLaunchAction();if(r&&r.action)QA=r.action}}catch(e){}
     if(!QA||S.locked||S.setup)return;const q=QA;QA='';S.sheets=[];renderSheets();
+    if(q==='updates'){S.tab='more';S.nav.more=[{p:'about'}];render(true);A.upd();return}
     if(q==='review'){S.tab='home';S.nav.home=[];render(true);await drainSms();if(S.staged.length)A.reviewNext();else toast('No bank messages to review','sms');return}
     S.tab='add';resetAdd(q==='add_income'?'income':'expense');render(true)}
   const ub2=unlock;unlock=function(){ub2();setTimeout(quickAction,300)};

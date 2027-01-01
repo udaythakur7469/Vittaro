@@ -15,3 +15,5 @@ Vittaro is a spending ledger that works on your phone only. It is not a payment 
 **Your control.** You can switch off bank-message reading, the closed-app alert sheet, notifications and automatic backups at any time, and erase everything from within the app.
 
 In-app updates: when you open Updates, Vittaro asks GitHub for the list of releases and the changelog, and downloads an update only when you tap download. Nothing about you is sent.
+
+Once a day, around 5 am, Vittaro asks GitHub for the latest release number to tell you about updates. Nothing about you is sent.

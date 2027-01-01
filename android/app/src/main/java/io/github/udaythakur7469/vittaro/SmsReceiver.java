@@ -62,7 +62,7 @@ public class SmsReceiver extends BroadcastReceiver {
             if (sp.getStringSet("not_payment", java.util.Collections.<String>emptySet()).contains(NotPay.hash(NotPay.signature(sender, body)))) continue;
             SmsQueue.add(ctx, sender, body, ts);
             AlertEngine.onSms(ctx, sender, body);
-            kept = true;
+            if (AlertEngine.isPayment(ctx, sender, body)) kept = true;
         }
         if (kept) notifyStaged(ctx);
     }

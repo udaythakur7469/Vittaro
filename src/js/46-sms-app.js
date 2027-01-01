@@ -19,6 +19,9 @@ function smsGuess(p){
   if(u)return{kind:'receive',person:u.n,why:'Matches the '+mh(u.get)+' you lent '+u.n+'.'};
   if(/\bsalary\b/i.test(p.raw))return{kind:'income',why:'The message mentions salary.'};
   return{kind:null,why:'Not sure. Credits from a person are often shared costs, gifts or repayments.'}}
+/* Money really moved: offers, requests, limits and failures are not payments (SmsParser.isPayment is the same list). */
+const NOT_PAID=/\b(otp|offer|apply now|pre-?approved|eligible|will be (debited|credited|deducted)|has requested|is requesting|collect request|limit (is|has|was) (now |been )?(revised|increased|updated|changed)|transactions? limit|statement is|failed|declined)\b/i;
+const isPayment=raw=>!NOT_PAID.test(String(raw||''));
 function ingestSms(msg){
   if(S.locked||S.setup)return 'locked';
   const p=parseAny(msg,TODAY);

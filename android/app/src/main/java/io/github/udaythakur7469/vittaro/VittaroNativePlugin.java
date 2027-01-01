@@ -62,6 +62,7 @@ public class VittaroNativePlugin extends Plugin {
     @PluginMethod
     public void setSecure(PluginCall call) {
         final boolean on = Boolean.TRUE.equals(call.getBoolean("enabled", true));
+        getContext().getSharedPreferences(MainActivity.UI_PREFS, Context.MODE_PRIVATE).edit().putBoolean(MainActivity.PREF_SECURE, on).apply();
         getActivity().runOnUiThread(() -> {
             if (on) getActivity().getWindow().setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE);
             else getActivity().getWindow().clearFlags(WindowManager.LayoutParams.FLAG_SECURE);
@@ -446,6 +447,13 @@ public class VittaroNativePlugin extends Plugin {
         call.resolve();
     }
 
+    @PluginMethod
+    public void setCover(PluginCall call) {
+        getContext().getSharedPreferences(MainActivity.UI_PREFS, Context.MODE_PRIVATE).edit()
+                .putBoolean(MainActivity.PREF_COVER, Boolean.TRUE.equals(call.getBoolean("enabled", false))).apply();
+        call.resolve();
+    }
+
     /* ---------- updates ---------- */
 
     /**
@@ -480,9 +488,19 @@ public class VittaroNativePlugin extends Plugin {
                 try (java.io.InputStream in = h.getInputStream(); java.io.OutputStream out = new java.io.FileOutputStream(apk)) {
                     byte[] buf = new byte[65536];
                     int n;
+                    long total = h.getContentLength(), done = 0;
+                    int last = -1;
                     while ((n = in.read(buf)) > 0) {
                         out.write(buf, 0, n);
                         md.update(buf, 0, n);
+                        done += n;
+                        int pct = total > 0 ? (int) (done * 100 / total) : 0;
+                        if (pct != last) {
+                            last = pct;
+                            JSObject p = new JSObject();
+                            p.put("pct", pct);
+                            notifyListeners("updateProgress", p);
+                        }
                     }
                 }
                 StringBuilder got = new StringBuilder();

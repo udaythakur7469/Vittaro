@@ -194,7 +194,6 @@ function installPolish(){
     let n=0,d=addDays(TODAY,-1);while(d>=first&&!ex.has(d)&&n<400){n++;d=addDays(d,-1)}return n};
   bestStreak=P=>{const first=countFrom();let b=0,c=0;
     for(let d=P.start>first?P.start:first;d<TODAY;d=addDays(d,1)){if(S.txns.some(t=>t.date===d&&t.kind==='expense'))c=0;else{c++;b=Math.max(b,c)}}return b};
-  const snap=snapshot;snapshot=()=>{const s=snap();if(!S.txns.length)s.nsDays=0;return s};
   const name=t=>t.merchant||t.note||t.sub||catOf(t.cat).name;
   leaks=r=>{const l=inR(r).filter(t=>t.kind==='expense'&&t.amt<=30000),m={};l.forEach(t=>{const k=name(t);m[k]=(m[k]||0)+t.amt});
     return{n:l.length,total:sum(l,t=>t.amt),top:Object.entries(m).sort((a,b)=>b[1]-a[1]).slice(0,3)}};
@@ -209,8 +208,6 @@ function installPolish(){
     if(S.txns.length)c.push({ok:s.nsDays>=4,t:'At least 4 no-spend days',d:`${s.nsDays} so far this month`});
     const n=c.filter(x=>x.ok).length;
     return c.length?{checks:c,g:['D','C','B','B+','A'][Math.round(n/c.length*4)]}:{checks:[],g:'—'}};
-  /* Before the first entry there are no "no spend" days to outline. */
-  const hm=heatmap;heatmap=s=>{const d=frag(hm(s));if(!S.txns.length)d.querySelectorAll('button.ns').forEach(b=>b.classList.remove('ns'));return d.innerHTML};
   /* Every card stays; one without the data to draw it says what it needs. */
   const card=(d,title)=>[...d.querySelectorAll('.card')].find(c=>{const b=c.querySelector('b');return b&&b.textContent.includes(title)});
   const blank=(d,title,text)=>{const c=card(d,title);if(c)c.innerHTML=`<b style="font-size:16px">${title}</b><div class="mu" style="margin-top:4px">${text}</div>`};
@@ -226,7 +223,7 @@ function installPolish(){
     if(!S.txns.length){
       const g=card(d,'Month-end report card');if(g)g.querySelector('.mu').textContent='Your grade appears after your first entries.';
       d.querySelectorAll('.chk').forEach(x=>x.parentElement.remove());
-      d.querySelectorAll('.dc.ns').forEach(x=>x.classList.remove('ns'))}
+      }
     return d.innerHTML};
   const ac=anCats;anCats=s=>{if(Object.values(s.cat).some(v=>v>0))return ac(s);
     return `<div class="card" style="display:flex;align-items:center;gap:16px"><div class="ring0"><div><div class="mu xs">Spent</div><div class="disp" style="font-size:21px;font-weight:800">${mh(0)}</div></div></div><div class="fx1 mu xs">Your categories appear here once you add an expense.</div></div>`+hint('No spending yet','Each category shows its share and every entry.','Add an expense','data-a="tab" data-t="add"')};
@@ -263,7 +260,7 @@ function installPolish(){
         if(n.k==='home/')NAV.hist=[];else if(top&&top.k===n.k)NAV.hist.pop();else NAV.hist.push(NAV.cur)}
       NAV.cur=n}
     return rd(f)};
-  installContacts();installBudgets();installExtras();installMaxSave();installCalendar();
+  installContacts();installBudgets();installExtras();installMaxSave();installCalendar();installPolish2();
   A.back=()=>{goBack()};
   window.vittaroBack=vittaroBack;
   watchKeyboard();

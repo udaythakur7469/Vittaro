@@ -103,6 +103,20 @@ final class AlertEngine {
         }
     }
 
+    /** True only when the message reports money that really moved, so offers and requests stay silent. */
+    static boolean isPayment(Context c, String sender, String body) {
+        try {
+            String json = load(c);
+            Object fmt = json == null ? null : toMap(new JSONObject(json)).get("fmt");
+            @SuppressWarnings("unchecked")
+            List<Object> formats = fmt instanceof List ? (List<Object>) fmt : null;
+            SmsParser.Result r = SmsParser.parseAny(sender, body, formats);
+            return r != null && "parsed".equals(r.status) && !NotPaid.matches(body);
+        } catch (Throwable e) {
+            return false;
+        }
+    }
+
     /** Called for every bank message that arrives while reading is switched on. Never throws. */
     static void onSms(Context c, String sender, String body) {
         try {
@@ -112,7 +126,7 @@ final class AlertEngine {
             @SuppressWarnings("unchecked")
             List<Object> fmt = sheet.get("fmt") instanceof List ? (List<Object>) sheet.get("fmt") : null;
             SmsParser.Result r = SmsParser.parseAny(sender, body, fmt);
-            if (r == null || !"parsed".equals(r.status) || !"debit".equals(r.dir)) return;
+            if (r == null || !"parsed".equals(r.status) || !"debit".equals(r.dir) || NotPaid.matches(body)) return;
             long now = System.currentTimeMillis();
             List<AlertLogic.Alert> alerts = AlertLogic.evaluate(sheet, r.amt, r.merchant, now);
             save(c, toJson(sheet).toString());
